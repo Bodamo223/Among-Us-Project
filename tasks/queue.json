@@ -247,9 +247,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T07-kill-body-revive (c24bffb)",
+        "Implemented: Assets/Scripts/Gameplay/DeadBody.cs, KillSystem.cs, ReviveSystem.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 blockers; T13 note: wire KillSystem body registration with MeetingManager); qa-tester: Static AC-04/AC-05 PASS",
+        "Deferred runtime tests: Play Mode AC-04 & AC-05 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 blockers)",
       "blocker": null
     },
     {
@@ -273,9 +279,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T08-meetings-voting (222c590)",
+        "Implemented: Assets/Scripts/Gameplay/EmergencyButton.cs, VotingManager.cs, MeetingManager.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 blockers); qa-tester: Static AC-08/AC-09 PASS",
+        "Deferred runtime tests: Play Mode AC-08 & AC-09 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 blockers)",
       "blocker": null
     },
     {
