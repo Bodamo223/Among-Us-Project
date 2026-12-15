@@ -62,15 +62,15 @@
       ],
       "milestone": "Foundation",
       "mode": "code",
-      "status": "review",
+      "status": "done",
       "evidence": [
-        "Branch: feat/T01-core-foundation (baseline 74e2aa8)",
+        "Integrated into develop (merge commit 3657218 from feat/T01-core-foundation c7f025d; main remains untouched at 74e2aa8)",
         "Implemented files: Assets/Scripts/Core/GameTypes.cs, GameConfiguration.cs, GameManager.cs, ScoreManager.cs, WinConditionManager.cs; Assets/Scripts/Characters/Character.cs; Assets/Scripts/Levels/LevelSettings.cs; docs/CONTRACTS.md (with all Unity-generated .meta files)",
-        "Unity 2022.3.62f2 batchmode compile: PASS (exit code 0, Tundra build success, 0 compiler errors/warnings in Assets/Scripts/)",
-        "code-reviewer: APPROVE (0 findings)",
-        "qa-tester: Unity Compile PASS; Static AC-01/AC-02/AC-10 verified; EditMode/PlayMode & Runtime AC-01/AC-02/AC-10 NOT RUN (deferred to T13/T16)"
+        "develop Unity 2022.3.62f2 batchmode integration compile: PASS (exit code 0, 0 compiler errors/warnings in Assets/Scripts/)",
+        "code-reviewer: APPROVE (0 findings); User approved T01 scoped foundation deliverables",
+        "Deferred runtime tests: EditMode/PlayMode & Runtime AC-01, AC-02, AC-10 explicitly NOT RUN (deferred to T13 and T16)"
       ],
-      "review": "APPROVE (code-reviewer, 0 findings)",
+      "review": "APPROVE (code-reviewer, 0 findings; User approved T01)",
       "blocker": null
     },
     {
