@@ -1,0 +1,535 @@
+{
+  "version": "1.0",
+  "design_version": "1.1",
+  "max_parallel_writers": 2,
+  "status_values": [
+    "pending",
+    "planned",
+    "in_progress",
+    "review",
+    "blocked",
+    "done"
+  ],
+  "note": "Paths are ownership boundaries, not permission to overwrite existing work. Planner resolves real paths and .meta ownership. Only orchestrator edits this file; done requires verified integration, independent review and approval. Asset and integration tasks run one at a time; T01 establishes contracts, T13 completes cross-system wiring. Unit/code tasks may use scoped checks before integration; runtime acceptance remains at T13/T16.",
+  "tasks": [
+    {
+      "id": "T00",
+      "title": "Inspect Unity project and plan foundation",
+      "agent": "engineering-orchestrator",
+      "depends_on": [],
+      "owned_paths": [
+        "docs/PREFLIGHT.md"
+      ],
+      "acceptance_ids": [],
+      "checks": [
+        "Record actual editor, packages, input, renderer, Git and assets; obtain foundation approval."
+      ],
+      "milestone": "Foundation",
+      "mode": "preflight",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T01",
+      "title": "Establish core contracts and match state",
+      "agent": "software-architect",
+      "depends_on": [
+        "T00"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Core/GameManager.cs",
+        "Assets/Scripts/Core/GameConfiguration.cs",
+        "Assets/Scripts/Core/ScoreManager.cs",
+        "Assets/Scripts/Core/WinConditionManager.cs",
+        "Assets/Scripts/Core/GameTypes.cs",
+        "Assets/Scripts/Characters/Character.cs",
+        "Assets/Scripts/Levels/LevelSettings.cs",
+        "docs/CONTRACTS.md"
+      ],
+      "acceptance_ids": [
+        "AC-01",
+        "AC-02",
+        "AC-10"
+      ],
+      "checks": [
+        "Agree enums and smallest API signatures with downstream owners; implement available independent logic; record integration callbacks to wire later. No references to not-yet-existing concrete types that break compile.",
+        "Verify valid settings and reject 6/3; state, life and score ownership."
+      ],
+      "milestone": "Foundation",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T02",
+      "title": "Player movement and camera",
+      "agent": "gameplay-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Characters/PlayerController.cs",
+        "Assets/Scripts/Characters/CameraFollow.cs"
+      ],
+      "acceptance_ids": [
+        "AC-03"
+      ],
+      "checks": [
+        "Normalize diagonal movement; stop for non-playing/paused/task; use agreed input and camera target."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T03",
+      "title": "Character spawning and role assignment",
+      "agent": "gameplay-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Characters/CharacterSpawner.cs",
+        "Assets/Scripts/Characters/RoleAssigner.cs"
+      ],
+      "acceptance_ids": [
+        "AC-02",
+        "AC-13"
+      ],
+      "checks": [
+        "Unique IDs/names/colors; one Doctor; role allocation for all valid configurations; no color-based identity."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T04",
+      "title": "Menu, progression and settings logic",
+      "agent": "ui-ux-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/UI/MainMenu.cs",
+        "Assets/Scripts/UI/LevelSelectionUI.cs",
+        "Assets/Scripts/UI/SettingsUI.cs",
+        "Assets/Scripts/Levels/LevelManager.cs"
+      ],
+      "acceptance_ids": [
+        "AC-01",
+        "AC-12",
+        "AC-13"
+      ],
+      "checks": [
+        "Unlock only on victory, save PlayerPrefs, validate name/color and options; no game-scene asset edits."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T05",
+      "title": "Task assignment and progress",
+      "agent": "gameplay-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Tasks/TaskManager.cs",
+        "Assets/Scripts/Tasks/TaskLocation.cs",
+        "Assets/Scripts/Tasks/TaskAssignment.cs"
+      ],
+      "acceptance_ids": [
+        "AC-06",
+        "AC-07"
+      ],
+      "checks": [
+        "Distinct assigned tasks; complete once; exclude dead unfinished tasks and restore on revive; towel flags and score callbacks."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T06",
+      "title": "Four mini-games",
+      "agent": "ui-ux-developer",
+      "depends_on": [
+        "T05"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Tasks/WiringTask.cs",
+        "Assets/Scripts/Tasks/SwipeCardTask.cs",
+        "Assets/Scripts/Tasks/DownloadTask.cs",
+        "Assets/Scripts/Tasks/CollectTowelsTask.cs"
+      ],
+      "acceptance_ids": [
+        "AC-06"
+      ],
+      "checks": [
+        "Four wires, speed window, 5-second download, four towels; interruption and duplicate points checks."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T07",
+      "title": "Kill, body and revival systems",
+      "agent": "gameplay-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Gameplay/KillSystem.cs",
+        "Assets/Scripts/Gameplay/DeadBody.cs",
+        "Assets/Scripts/Gameplay/ReviveSystem.cs"
+      ],
+      "acceptance_ids": [
+        "AC-04",
+        "AC-05"
+      ],
+      "checks": [
+        "Role, state, distance and walls; cooldown; 3-second interruptible single revival; ejection excluded."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T08",
+      "title": "Meetings and voting rules",
+      "agent": "gameplay-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Gameplay/MeetingManager.cs",
+        "Assets/Scripts/Gameplay/EmergencyButton.cs",
+        "Assets/Scripts/Gameplay/VotingManager.cs"
+      ],
+      "acceptance_ids": [
+        "AC-08",
+        "AC-09"
+      ],
+      "checks": [
+        "One vote per living participant, no self, skip/tie/timeout, 30-second duration and 3-second result; report and emergency authorization."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T09",
+      "title": "Bot waypoint movement",
+      "agent": "bot-ai-developer",
+      "depends_on": [
+        "T01"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Characters/BotMovement.cs",
+        "Assets/Scripts/Characters/Waypoint.cs"
+      ],
+      "acceptance_ids": [
+        "AC-03",
+        "AC-15"
+      ],
+      "checks": [
+        "Hall-to-room and reverse paths, correct speed, safe stopping and restart."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T10",
+      "title": "Bot behavior using shared actions",
+      "agent": "bot-ai-developer",
+      "depends_on": [
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/Characters/BotController.cs"
+      ],
+      "acceptance_ids": [
+        "AC-02",
+        "AC-04",
+        "AC-05",
+        "AC-07",
+        "AC-08",
+        "AC-09"
+      ],
+      "checks": [
+        "Random room/task choice, 5–10s simulated task, role actions, Doctor prioritizes revive, random legal vote, no advanced AI."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T11",
+      "title": "Gameplay HUD, results, pause, intro and audio code",
+      "agent": "ui-ux-developer",
+      "depends_on": [
+        "T01",
+        "T04",
+        "T05",
+        "T07",
+        "T08"
+      ],
+      "owned_paths": [
+        "Assets/Scripts/UI/GameplayUI.cs",
+        "Assets/Scripts/UI/VotingUI.cs",
+        "Assets/Scripts/UI/PauseMenu.cs",
+        "Assets/Scripts/UI/GameOverUI.cs",
+        "Assets/Scripts/UI/RoleRevealUI.cs",
+        "Assets/Scripts/Levels/CutsceneController.cs",
+        "Assets/Scripts/Audio/AudioManager.cs"
+      ],
+      "acceptance_ids": [
+        "AC-11",
+        "AC-13",
+        "AC-14"
+      ],
+      "checks": [
+        "3s cutscene + 2s role reveal; state-specific HUD, spectator, pause, final score, volume; presentation only."
+      ],
+      "milestone": "Core",
+      "mode": "code",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T12",
+      "title": "Level 1 blockout and licensed visual assets",
+      "agent": "level-designer",
+      "depends_on": [
+        "T00"
+      ],
+      "owned_paths": [
+        "Assets/Scenes/Level1.unity",
+        "Assets/Art/",
+        "Assets/Animations/",
+        "Assets/Audio/"
+      ],
+      "acceptance_ids": [
+        "AC-15"
+      ],
+      "checks": [
+        "Four rooms, central hall, valid paths and ten spawn points; artwork and audio provenance. Do not modify shared prefabs or ProjectSettings."
+      ],
+      "milestone": "Playable slice",
+      "mode": "asset",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T13",
+      "title": "Integrate Level 1 and main menu",
+      "agent": "engineering-orchestrator",
+      "depends_on": [
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "owned_paths": [
+        "Assets/Scenes/MainMenu.unity",
+        "Assets/Scenes/Level1.unity",
+        "Assets/Prefabs/",
+        "Assets/Scripts/",
+        "ProjectSettings/EditorBuildSettings.asset"
+      ],
+      "acceptance_ids": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10",
+        "AC-11",
+        "AC-13",
+        "AC-14"
+      ],
+      "checks": [
+        "Wire shared contracts, prefabs and Inspector refs; resolve callbacks only as needed; actual Level1 end-to-end Play Mode; no missing refs."
+      ],
+      "milestone": "Playable slice",
+      "mode": "integration",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T14",
+      "title": "Build Level 2 map",
+      "agent": "level-designer",
+      "depends_on": [
+        "T13"
+      ],
+      "owned_paths": [
+        "Assets/Scenes/Level2.unity",
+        "Assets/Art/Maps/Level2/"
+      ],
+      "acceptance_ids": [
+        "AC-03",
+        "AC-11",
+        "AC-15"
+      ],
+      "checks": [
+        "Five rooms, station theme, 3.5 speed, 25s cooldown, 3 tasks; same prefab and logic."
+      ],
+      "milestone": "Three levels",
+      "mode": "asset",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T15",
+      "title": "Build Level 3 map",
+      "agent": "level-designer",
+      "depends_on": [
+        "T13"
+      ],
+      "owned_paths": [
+        "Assets/Scenes/Level3.unity",
+        "Assets/Art/Maps/Level3/"
+      ],
+      "acceptance_ids": [
+        "AC-03",
+        "AC-11",
+        "AC-15"
+      ],
+      "checks": [
+        "Six rooms, alien base, 4 speed, 20s cooldown, 4 tasks; same prefab and logic."
+      ],
+      "milestone": "Three levels",
+      "mode": "asset",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T16",
+      "title": "Cross-level integration and verification",
+      "agent": "engineering-orchestrator",
+      "depends_on": [
+        "T14",
+        "T15"
+      ],
+      "owned_paths": [
+        "Assets/Scenes/",
+        "Assets/Prefabs/",
+        "Assets/Scripts/",
+        "ProjectSettings/EditorBuildSettings.asset"
+      ],
+      "acceptance_ids": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16"
+      ],
+      "checks": [
+        "Run complete test matrix on merged project; fix regressions within approved scope; verify persistence and restart."
+      ],
+      "milestone": "Three levels",
+      "mode": "integration",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    },
+    {
+      "id": "T17",
+      "title": "Build and delivery handoff",
+      "agent": "finalizer",
+      "depends_on": [
+        "T16"
+      ],
+      "owned_paths": [
+        "docs/DELIVERY.md",
+        "docs/ASSET_LICENSES.md",
+        "docs/TEAM_EXPLANATIONS/"
+      ],
+      "acceptance_ids": [
+        "AC-16"
+      ],
+      "checks": [
+        "Verify actual standalone build and three maps; report rubric caveats, prepare Arabic explanation drafts for actual scripts; request real team names if absent; document video/Drive deliverables without claiming upload."
+      ],
+      "milestone": "Delivery",
+      "mode": "release",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
+      "blocker": null
+    }
+  ]
+}
