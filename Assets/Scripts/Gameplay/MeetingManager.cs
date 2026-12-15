@@ -11,6 +11,7 @@ public class MeetingManager : MonoBehaviour
     [SerializeField] private TaskManager taskManager;
     [SerializeField] private VotingManager votingManager;
     [SerializeField] private EmergencyButton emergencyButton;
+    [SerializeField] private KillSystem killSystem;
 
     [Header("Report Validation")]
     [SerializeField] private LayerMask wallsLayer;
@@ -44,6 +45,11 @@ public class MeetingManager : MonoBehaviour
         }
 
         trackedBodies.Clear();
+
+        if (killSystem != null)
+        {
+            killSystem.ClearAllBodies();
+        }
     }
 
     public bool TryReport(Character reporter, List<GameObject> bodyObjects = null)

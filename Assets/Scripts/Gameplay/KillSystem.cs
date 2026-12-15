@@ -9,6 +9,7 @@ public class KillSystem : MonoBehaviour
     [Header("System References")]
     [SerializeField] private GameManager gameManager;
     [SerializeField] private TaskManager taskManager;
+    [SerializeField] private MeetingManager meetingManager;
 
     [Header("Dead Body Spawning")]
     [SerializeField] private GameObject deadBodyPrefab;
@@ -114,6 +115,11 @@ public class KillSystem : MonoBehaviour
                 deadBody.Initialize(target);
                 activeBodies.Add(deadBody);
             }
+
+            if (meetingManager != null)
+            {
+                meetingManager.RegisterDeadBody(bodyObject);
+            }
         }
 
         float cooldown = gameManager.CurrentLevelSettings != null
@@ -141,6 +147,20 @@ public class KillSystem : MonoBehaviour
 
         activeBodies.Remove(body);
         Destroy(body.gameObject);
+    }
+
+    public List<GameObject> GetActiveBodyObjects()
+    {
+        List<GameObject> list = new List<GameObject>();
+        for (int i = 0; i < activeBodies.Count; i++)
+        {
+            if (activeBodies[i] != null)
+            {
+                list.Add(activeBodies[i].gameObject);
+            }
+        }
+
+        return list;
     }
 
     public void ClearAllBodies()

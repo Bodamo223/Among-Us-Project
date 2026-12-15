@@ -38,6 +38,25 @@ public class BotController : MonoBehaviour
 
     public BotState CurrentState => currentState;
 
+    public void InitializeSystems(
+        GameManager gm,
+        TaskManager tasks,
+        KillSystem kill,
+        ReviveSystem revive,
+        MeetingManager meeting,
+        VotingManager voting,
+        Waypoint[] waypoints)
+    {
+        gameManager = gm;
+        taskManager = tasks;
+        killSystem = kill;
+        reviveSystem = revive;
+        meetingManager = meeting;
+        votingManager = voting;
+        roomWaypoints = waypoints;
+        taskWaypoints = waypoints;
+    }
+
     private void Awake()
     {
         if (character == null)

@@ -481,9 +481,15 @@
       ],
       "milestone": "Playable slice",
       "mode": "integration",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Built & wired on develop via Assets/Editor/T13SceneAndPrefabBuilder.cs (Logs/unity_t13_build.log, exit code 0, 0 errors)",
+        "Created shared prefabs (HumanPlayer, BotPlayer, DeadBody, VotingCard, GameSystems, GameplayCanvas), Assets/Scenes/MainMenu.unity, wired Assets/Scenes/Level1.unity, MatchBootstrap.cs, PlayerController E/K/R/F + busy lock, KillSystem <-> MeetingManager dead body sync, and ProjectSettings/EditorBuildSettings.asset",
+        "Unity Test Framework EditMode (Logs/t13_editmode_results.xml, r3 after MatchBootstrap fix): PASS 7/7 (0 failed, 0 skipped)",
+        "code-reviewer: APPROVE (round 2); qa-tester: PASS (build & EditMode)",
+        "Deferred runtime tests: Interactive manual PlayMode AC-01..AC-14 NOT RUN (deferred to T16 / manual Unity Editor playtest)"
+      ],
+      "review": "APPROVE (code-reviewer, round 2)",
       "blocker": null
     },
     {

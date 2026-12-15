@@ -48,6 +48,11 @@ public class BotMovement : MonoBehaviour
         }
     }
 
+    public void SetGameManager(GameManager gm)
+    {
+        gameManager = gm;
+    }
+
     public void SetPath(List<Vector3> waypoints, string destinationRoomName = "")
     {
         currentPath.Clear();
