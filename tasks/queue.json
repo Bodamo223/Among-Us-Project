@@ -427,9 +427,14 @@
       ],
       "milestone": "Playable slice",
       "mode": "asset",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Built on develop via Assets/Editor/T12AssetAndLevel1Builder.cs & Unity 2022.3.62f2 batchmode (Logs/unity_t12_build_r3.log, exit code 0, 0 errors/warnings)",
+        "Generated: 10 procedural PNG sprites (Assets/Art/), 3 animations/controller (Assets/Animations/), 17 procedural WAV clips (5 music + 12 SFX in Assets/Audio/), SIL-OFL TMP Essential Resources (LiberationSans SDF), and Assets/Scenes/Level1.unity (+ .meta)",
+        "code-reviewer: APPROVE (round 3); qa-tester: PASS (build/assets/Level1 layout)",
+        "Deferred runtime tests: Play Mode AC-15 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, round 3)",
       "blocker": null
     },
     {
