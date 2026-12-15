@@ -239,21 +239,74 @@ public class CoreGameplayTests
     }
 
     [Test]
-    public void Scenes_MainMenuAndLevel1ExistWithValidSettings()
+    public void Scenes_AllFourScenesRegisteredAndValidWithoutMissingScripts()
     {
+        UnityEditor.EditorBuildSettingsScene[] buildScenes = UnityEditor.EditorBuildSettings.scenes;
+        Assert.AreEqual(4, buildScenes.Length, "Expected 4 scenes in EditorBuildSettings.");
+        Assert.AreEqual("Assets/Scenes/MainMenu.unity", buildScenes[0].path);
+        Assert.AreEqual("Assets/Scenes/Level1.unity", buildScenes[1].path);
+        Assert.AreEqual("Assets/Scenes/Level2.unity", buildScenes[2].path);
+        Assert.AreEqual("Assets/Scenes/Level3.unity", buildScenes[3].path);
+        for (int i = 0; i < buildScenes.Length; i++)
+        {
+            Assert.IsTrue(buildScenes[i].enabled, "Scene not enabled: " + buildScenes[i].path);
+        }
+
         Scene menu = EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
         Assert.IsTrue(menu.IsValid());
+        AssertNoMissingScripts(menu);
         Assert.IsNotNull(Object.FindObjectOfType<MainMenu>(true));
         Assert.IsNotNull(Object.FindObjectOfType<LevelSelectionUI>(true));
         Assert.IsNotNull(Object.FindObjectOfType<SettingsUI>(true));
 
-        Scene lvl1 = EditorSceneManager.OpenScene("Assets/Scenes/Level1.unity", OpenSceneMode.Single);
-        Assert.IsTrue(lvl1.IsValid());
+        VerifyLevelScene("Assets/Scenes/Level1.unity", 1, "The Spaceship", 3f, 30f, 2, 4);
+        VerifyLevelScene("Assets/Scenes/Level2.unity", 2, "The Space Station", 3.5f, 25f, 3, 5);
+        VerifyLevelScene("Assets/Scenes/Level3.unity", 3, "The Alien Base", 4f, 20f, 4, 6);
+    }
+
+    private static void VerifyLevelScene(
+        string scenePath,
+        int expectedLevel,
+        string expectedName,
+        float expectedSpeed,
+        float expectedCooldown,
+        int expectedTasks,
+        int expectedRooms)
+    {
+        Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+        Assert.IsTrue(scene.IsValid(), "Invalid scene: " + scenePath);
+        AssertNoMissingScripts(scene);
+
         LevelSettings ls = Object.FindObjectOfType<LevelSettings>();
-        Assert.IsNotNull(ls);
-        Assert.IsTrue(ls.ValidateSettings());
-        Assert.IsNotNull(Object.FindObjectOfType<GameManager>());
-        Assert.IsNotNull(Object.FindObjectOfType<MatchBootstrap>());
+        Assert.IsNotNull(ls, "Missing LevelSettings in " + scenePath);
+        Assert.IsTrue(ls.ValidateSettings(), "LevelSettings.ValidateSettings() failed in " + scenePath);
+        Assert.AreEqual(expectedLevel, ls.LevelNumber);
+        Assert.AreEqual(expectedName, ls.LevelName);
+        Assert.AreEqual(expectedSpeed, ls.BotMoveSpeed, 0.01f);
+        Assert.AreEqual(expectedCooldown, ls.KillCooldown, 0.01f);
+        Assert.AreEqual(expectedTasks, ls.TasksPerCrewmate);
+        Assert.AreEqual(expectedRooms, ls.RoomCount);
+
+        Assert.IsNotNull(Object.FindObjectOfType<GameManager>(), "Missing GameManager in " + scenePath);
+        Assert.IsNotNull(Object.FindObjectOfType<MatchBootstrap>(), "Missing MatchBootstrap in " + scenePath);
+        Assert.IsNotNull(Object.FindObjectOfType<CameraFollow>(), "Missing CameraFollow in " + scenePath);
+        Assert.IsNotNull(Object.FindObjectOfType<EmergencyButton>(), "Missing EmergencyButton in " + scenePath);
+        Assert.AreEqual(4, Object.FindObjectsOfType<TaskLocation>().Length, "Expected 4 TaskLocations in " + scenePath);
+        Assert.GreaterOrEqual(Object.FindObjectsOfType<Waypoint>().Length, expectedRooms + 1, "Missing Waypoints in " + scenePath);
+    }
+
+    private static void AssertNoMissingScripts(Scene scene)
+    {
+        GameObject[] roots = scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            Transform[] all = roots[i].GetComponentsInChildren<Transform>(true);
+            for (int j = 0; j < all.Length; j++)
+            {
+                int missing = UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(all[j].gameObject);
+                Assert.AreEqual(0, missing, "Missing script on " + all[j].name + " in " + scene.path);
+            }
+        }
     }
 
     private static void SetPrivateField(object target, string fieldName, object value)

@@ -591,9 +591,14 @@
       ],
       "milestone": "Three levels",
       "mode": "integration",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Registered all 4 scenes in ProjectSettings/EditorBuildSettings.asset (MainMenu, Level1, Level2, Level3)",
+        "Unity Test Framework EditMode (Logs/t16_editmode_results.xml): PASS 7/7 (0 failed, 0 skipped, including Scenes_AllFourScenesRegisteredAndValidWithoutMissingScripts verifying 0 missing scripts & GDD LevelSettings across all 4 scenes)",
+        "Updated tasks/TEST_MATRIX.md honestly (EditMode/Static PASS vs NOT RUN Manual PlayMode)",
+        "code-reviewer: APPROVE (0 blockers); qa-tester: PASS (EditMode 7/7 & BuildSettings)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 blockers)",
       "blocker": null
     },
     {
