@@ -26,9 +26,12 @@
       ],
       "milestone": "Foundation",
       "mode": "preflight",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "docs/PREFLIGHT.md",
+        "User approved T00 and T01 Foundation Plan on 2026-12-15"
+      ],
+      "review": "Approved by project owner",
       "blocker": null
     },
     {
