@@ -354,9 +354,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T10-bot-behavior (2f62806)",
+        "Implemented: Assets/Scripts/Characters/BotController.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-02/04/05/07/08/09 PASS",
+        "Deferred runtime tests: Play Mode NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
@@ -389,9 +395,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T11-hud-ui-audio (c46f5be)",
+        "Implemented: Assets/Scripts/UI/GameplayUI.cs, VotingUI.cs, PauseMenu.cs, GameOverUI.cs, RoleRevealUI.cs; Assets/Scripts/Levels/CutsceneController.cs; Assets/Scripts/Audio/AudioManager.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task, round-2 after GameplayUI [F]/[R] fix, & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE after round-1 fix; qa-tester: Static AC-11/AC-13/AC-14 PASS",
+        "Deferred runtime tests: Play Mode AC-11, AC-13, AC-14 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, round 2)",
       "blocker": null
     },
     {
