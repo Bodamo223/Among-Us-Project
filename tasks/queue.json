@@ -513,9 +513,14 @@
       ],
       "milestone": "Three levels",
       "mode": "asset",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Built on develop via Assets/Editor/T14AndT15LevelBuilder.BuildLevel2 (Logs/unity_t14_build.log, exit code 0, 0 errors)",
+        "Generated: Assets/Scenes/Level2.unity (+ .meta), Assets/Art/Maps/Level2/{StationFloor,StationWall,StationCutscene}.png (+ .meta); 5 rooms, orange Space Station theme, 3.5 speed, 25s cooldown, 3 tasks; reuses shared prefabs",
+        "code-reviewer: APPROVE; qa-tester: PASS (static/build/assets)",
+        "Deferred runtime tests: Play Mode AC-03/AC-11/AC-15 NOT RUN (deferred to T16 / manual playtest)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
@@ -539,9 +544,14 @@
       ],
       "milestone": "Three levels",
       "mode": "asset",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Built on develop via Assets/Editor/T14AndT15LevelBuilder.BuildLevel3 (Logs/unity_t15_build.log, exit code 0, 0 errors)",
+        "Generated: Assets/Scenes/Level3.unity (+ .meta), Assets/Art/Maps/Level3/{AlienFloor,AlienWall,AlienCutscene}.png (+ .meta); 6 rooms, purple Alien Base theme, 4 speed, 20s cooldown, 4 tasks; reuses shared prefabs",
+        "code-reviewer: APPROVE; qa-tester: PASS (static/build/assets)",
+        "Deferred runtime tests: Play Mode AC-03/AC-11/AC-15 NOT RUN (deferred to T16 / manual playtest)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
