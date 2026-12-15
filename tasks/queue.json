@@ -221,9 +221,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T06-four-minigames (b925c80)",
+        "Implemented: Assets/Scripts/Tasks/WiringTask.cs, SwipeCardTask.cs, DownloadTask.cs, CollectTowelsTask.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 blockers); qa-tester: Static AC-06 PASS",
+        "Deferred runtime tests: Play Mode AC-06 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 blockers)",
       "blocker": null
     },
     {
@@ -310,9 +316,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T09-bot-waypoint-movement (731ef8f)",
+        "Implemented: Assets/Scripts/Characters/Waypoint.cs, BotMovement.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 blockers); qa-tester: Static AC-03/AC-15 PASS",
+        "Deferred runtime tests: Play Mode AC-03 & AC-15 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 blockers)",
       "blocker": null
     },
     {
