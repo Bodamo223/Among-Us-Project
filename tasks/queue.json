@@ -92,9 +92,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T02-player-movement-camera (ba4e3d9)",
+        "Implemented: Assets/Scripts/Characters/PlayerController.cs, CameraFollow.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-03 PASS",
+        "Deferred runtime tests: Play Mode AC-03 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
@@ -117,9 +123,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T03-spawning-roles (d3166bb)",
+        "Implemented: Assets/Scripts/Characters/CharacterSpawner.cs, RoleAssigner.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-02/AC-13 PASS",
+        "Deferred runtime tests: Play Mode AC-02 & AC-13 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
