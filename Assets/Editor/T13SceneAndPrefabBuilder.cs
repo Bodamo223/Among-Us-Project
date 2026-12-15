@@ -205,7 +205,7 @@ public static class T13SceneAndPrefabBuilder
         bodyObj.transform.SetParent(root.transform, false);
         SpriteRenderer bodySr = bodyObj.AddComponent<SpriteRenderer>();
         bodySr.sprite = assets.crewmateBody;
-        bodySr.sortingOrder = 0;
+        bodySr.sortingOrder = 3;
 
         // Visor
         GameObject visorObj = new GameObject("Visor");
@@ -213,7 +213,7 @@ public static class T13SceneAndPrefabBuilder
         visorObj.transform.SetParent(root.transform, false);
         SpriteRenderer visorSr = visorObj.AddComponent<SpriteRenderer>();
         visorSr.sprite = assets.crewmateVisor;
-        visorSr.sortingOrder = 1;
+        visorSr.sortingOrder = 4;
 
         // World-Space NameLabel Canvas
         GameObject nameCanvasObj = new GameObject("NameCanvas");
@@ -222,7 +222,7 @@ public static class T13SceneAndPrefabBuilder
         nameCanvasObj.transform.localPosition = new Vector3(0f, 0.72f, 0f);
         Canvas worldCanvas = nameCanvasObj.AddComponent<Canvas>();
         worldCanvas.renderMode = RenderMode.WorldSpace;
-        worldCanvas.sortingOrder = 5;
+        worldCanvas.sortingOrder = 10;
         RectTransform canvasRect = nameCanvasObj.GetComponent<RectTransform>();
         canvasRect.sizeDelta = new Vector2(320f, 60f);
         canvasRect.localScale = new Vector3(0.01f, 0.01f, 1f);
@@ -293,7 +293,7 @@ public static class T13SceneAndPrefabBuilder
         GameObject root = new GameObject("DeadBody");
         SpriteRenderer sr = root.AddComponent<SpriteRenderer>();
         sr.sprite = assets.deadBody;
-        sr.sortingOrder = 0;
+        sr.sortingOrder = 2;
 
         DeadBody deadBody = root.AddComponent<DeadBody>();
         SerializedObject so = new SerializedObject(deadBody);
@@ -746,14 +746,20 @@ public static class T13SceneAndPrefabBuilder
         StretchFull(pauseRoot.GetComponent<RectTransform>());
         PauseMenu pauseMenu = pauseRoot.AddComponent<PauseMenu>();
 
-        GameObject pausePanel = CreatePanelBox(pauseRoot, "PauseMenuPanel", assets.panelSprite, Hex("#0F172A", 0.95f),
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 480f), new Vector2(0.5f, 0.5f));
-        CreateCenteredText(pausePanel, "PauseTitle", "PAUSED", 38f, assets.tmpFont, new Vector2(0f, 175f), new Vector2(360f, 52f));
+        GameObject pausePanel = CreateUiChild(pauseRoot, "PauseMenuPanel", typeof(Image));
+        StretchFull(pausePanel.GetComponent<RectTransform>());
+        Image pauseBackdrop = pausePanel.GetComponent<Image>();
+        pauseBackdrop.color = Hex("#000000", 0.65f);
+        pauseBackdrop.raycastTarget = true;
 
-        Button resumeBtn = CreateCenteredButton(pausePanel, "ResumeButton", "Resume", assets, Hex("#16A34A"), new Vector2(0f, 85f), new Vector2(280f, 56f), out _);
-        Button restartBtn = CreateCenteredButton(pausePanel, "RestartMatchButton", "Restart Match", assets, Hex("#2563EB"), new Vector2(0f, 10f), new Vector2(280f, 56f), out _);
-        Button settingsBtn = CreateCenteredButton(pausePanel, "SettingsButton", "Settings", assets, Hex("#475569"), new Vector2(0f, -65f), new Vector2(280f, 56f), out _);
-        Button mainMenuBtn = CreateCenteredButton(pausePanel, "MainMenuButton", "Main Menu", assets, Hex("#B91C1C"), new Vector2(0f, -140f), new Vector2(280f, 56f), out _);
+        GameObject pauseBox = CreatePanelBox(pausePanel, "PauseMenuBox", assets.panelSprite, Hex("#0F172A", 0.95f),
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 480f), new Vector2(0.5f, 0.5f));
+        CreateCenteredText(pauseBox, "PauseTitle", "PAUSED", 38f, assets.tmpFont, new Vector2(0f, 175f), new Vector2(360f, 52f));
+
+        Button resumeBtn = CreateCenteredButton(pauseBox, "ResumeButton", "Resume", assets, Hex("#16A34A"), new Vector2(0f, 85f), new Vector2(280f, 56f), out _);
+        Button restartBtn = CreateCenteredButton(pauseBox, "RestartMatchButton", "Restart Match", assets, Hex("#2563EB"), new Vector2(0f, 10f), new Vector2(280f, 56f), out _);
+        Button settingsBtn = CreateCenteredButton(pauseBox, "SettingsButton", "Settings", assets, Hex("#475569"), new Vector2(0f, -65f), new Vector2(280f, 56f), out _);
+        Button mainMenuBtn = CreateCenteredButton(pauseBox, "MainMenuButton", "Main Menu", assets, Hex("#B91C1C"), new Vector2(0f, -140f), new Vector2(280f, 56f), out _);
         pausePanel.SetActive(false);
 
         SerializedObject so = new SerializedObject(pauseMenu);
@@ -891,7 +897,7 @@ public static class T13SceneAndPrefabBuilder
         CreateEventSystem();
 
         // AudioManager
-        CreateAudioManager(assets);
+        AudioManager audioManager = CreateAudioManager(assets);
 
         // MainMenuCanvas
         GameObject canvasObj = CreateCanvasRoot("MainMenuCanvas");
@@ -1028,7 +1034,15 @@ public static class T13SceneAndPrefabBuilder
         mmSo.FindProperty("doctorInfoText").objectReferenceValue = doctorInfoText;
         mmSo.FindProperty("configErrorText").objectReferenceValue = configErrorText;
         mmSo.FindProperty("startMatchButton").objectReferenceValue = startMatchBtn;
+        mmSo.FindProperty("audioManager").objectReferenceValue = audioManager;
         mmSo.ApplyModifiedPropertiesWithoutUndo();
+
+        if (settingsRefs.settingsUI != null)
+        {
+            SerializedObject suiSo = new SerializedObject(settingsRefs.settingsUI);
+            suiSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            suiSo.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         EditorSceneManager.SaveScene(scene, MainMenuScenePath);
     }
@@ -1041,9 +1055,14 @@ public static class T13SceneAndPrefabBuilder
     {
         Scene scene = EditorSceneManager.OpenScene(Level1ScenePath, OpenSceneMode.Single);
 
-        if (Object.FindObjectOfType<EventSystem>() == null)
+        EventSystem existingEs = Object.FindObjectOfType<EventSystem>();
+        if (existingEs == null)
         {
             CreateEventSystem();
+        }
+        else
+        {
+            existingEs.sendNavigationEvents = false;
         }
 
         AudioManager audioManager = Object.FindObjectOfType<AudioManager>();
@@ -1125,17 +1144,34 @@ public static class T13SceneAndPrefabBuilder
         gmSo.FindProperty("levelSettings").objectReferenceValue = levelSettings;
         gmSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // MeetingManager -> EmergencyButton
+        // MeetingManager -> EmergencyButton & AudioManager
         SerializedObject mmSo = new SerializedObject(meetingManager);
         mmSo.FindProperty("emergencyButton").objectReferenceValue = emergencyButton;
+        mmSo.FindProperty("audioManager").objectReferenceValue = audioManager;
         mmSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // TaskManager -> 4 Task Panels
+        // KillSystem & ReviveSystem -> AudioManager
+        if (killSystem != null)
+        {
+            SerializedObject ksSo = new SerializedObject(killSystem);
+            ksSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            ksSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        if (reviveSystem != null)
+        {
+            SerializedObject rsSo = new SerializedObject(reviveSystem);
+            rsSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            rsSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // TaskManager -> 4 Task Panels & AudioManager
         SerializedObject tmSo = new SerializedObject(taskManager);
         tmSo.FindProperty("wiringPanel").objectReferenceValue = wiringTask != null ? wiringTask.gameObject : null;
         tmSo.FindProperty("swipeCardPanel").objectReferenceValue = swipeCardTask != null ? swipeCardTask.gameObject : null;
         tmSo.FindProperty("downloadPanel").objectReferenceValue = downloadTask != null ? downloadTask.gameObject : null;
         tmSo.FindProperty("towelsPanel").objectReferenceValue = towelsTask != null ? towelsTask.gameObject : null;
+        tmSo.FindProperty("audioManager").objectReferenceValue = audioManager;
         tmSo.ApplyModifiedPropertiesWithoutUndo();
 
         // MatchBootstrap -> LevelSettings, CutsceneController, AudioManager, EmergencyButton, TaskLocations, Waypoints
@@ -1191,6 +1227,14 @@ public static class T13SceneAndPrefabBuilder
             pmSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // SettingsUI
+        if (settingsUI != null)
+        {
+            SerializedObject suiSo = new SerializedObject(settingsUI);
+            suiSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            suiSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // GameOverUI
         if (gameOverUI != null)
         {
@@ -1237,11 +1281,20 @@ public static class T13SceneAndPrefabBuilder
 
     private static void UpdateBuildSettings()
     {
-        EditorBuildSettings.scenes = new[]
+        var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>
         {
             new EditorBuildSettingsScene(MainMenuScenePath, true),
             new EditorBuildSettingsScene(Level1ScenePath, true)
         };
+        if (System.IO.File.Exists("Assets/Scenes/Level2.unity"))
+        {
+            scenes.Add(new EditorBuildSettingsScene("Assets/Scenes/Level2.unity", true));
+        }
+        if (System.IO.File.Exists("Assets/Scenes/Level3.unity"))
+        {
+            scenes.Add(new EditorBuildSettingsScene("Assets/Scenes/Level3.unity", true));
+        }
+        EditorBuildSettings.scenes = scenes.ToArray();
     }
 
     #endregion
@@ -1251,7 +1304,8 @@ public static class T13SceneAndPrefabBuilder
     private static void CreateEventSystem()
     {
         GameObject esObj = new GameObject("EventSystem");
-        esObj.AddComponent<EventSystem>();
+        EventSystem es = esObj.AddComponent<EventSystem>();
+        es.sendNavigationEvents = false;
         esObj.AddComponent<StandaloneInputModule>();
     }
 
@@ -1301,14 +1355,20 @@ public static class T13SceneAndPrefabBuilder
 
     private static SettingsUiRefs CreateSettingsPanel(GameObject parent, LoadedAssets assets, bool inMatchDefault)
     {
-        GameObject panel = CreatePanelBox(parent, "SettingsPanel", assets.panelSprite, Hex("#0F172A", 0.96f),
+        GameObject panel = CreateUiChild(parent, "SettingsPanel", typeof(Image));
+        StretchFull(panel.GetComponent<RectTransform>());
+        Image settingsBackdrop = panel.GetComponent<Image>();
+        settingsBackdrop.color = Hex("#000000", 0.65f);
+        settingsBackdrop.raycastTarget = true;
+
+        GameObject settingsBox = CreatePanelBox(panel, "SettingsBox", assets.panelSprite, Hex("#0F172A", 0.96f),
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 640f), new Vector2(0.5f, 0.5f));
         SettingsUI settingsUI = panel.AddComponent<SettingsUI>();
 
-        CreateCenteredText(panel, "SettingsTitle", "SETTINGS", 40f, assets.tmpFont, new Vector2(0f, 265f), new Vector2(400f, 52f));
+        CreateCenteredText(settingsBox, "SettingsTitle", "SETTINGS", 40f, assets.tmpFont, new Vector2(0f, 265f), new Vector2(400f, 52f));
 
         // Customization Section
-        GameObject customSection = CreateUiChild(panel, "CustomizationSection");
+        GameObject customSection = CreateUiChild(settingsBox, "CustomizationSection");
         RectTransform customRect = customSection.GetComponent<RectTransform>();
         customRect.anchoredPosition = new Vector2(0f, 80f);
         customRect.sizeDelta = new Vector2(760f, 280f);
@@ -1337,19 +1397,19 @@ public static class T13SceneAndPrefabBuilder
         }
 
         // Audio Section
-        CreateCenteredText(panel, "MusicLabel", "Music Volume:", 22f, assets.tmpFont, new Vector2(-240f, -95f), new Vector2(180f, 36f));
-        Slider musicSlider = CreateSlider(panel, "MusicSlider", assets, new Vector2(10f, -95f), new Vector2(280f, 28f), true);
-        TMP_Text musicPercentText = CreateCenteredText(panel, "MusicPercentText", "100%", 22f, assets.tmpFont, new Vector2(210f, -95f), new Vector2(90f, 36f));
+        CreateCenteredText(settingsBox, "MusicLabel", "Music Volume:", 22f, assets.tmpFont, new Vector2(-240f, -95f), new Vector2(180f, 36f));
+        Slider musicSlider = CreateSlider(settingsBox, "MusicSlider", assets, new Vector2(10f, -95f), new Vector2(280f, 28f), true);
+        TMP_Text musicPercentText = CreateCenteredText(settingsBox, "MusicPercentText", "100%", 22f, assets.tmpFont, new Vector2(210f, -95f), new Vector2(90f, 36f));
 
-        CreateCenteredText(panel, "SFXLabel", "SFX Volume:", 22f, assets.tmpFont, new Vector2(-240f, -155f), new Vector2(180f, 36f));
-        Slider sfxSlider = CreateSlider(panel, "SFXSlider", assets, new Vector2(10f, -155f), new Vector2(280f, 28f), true);
-        TMP_Text sfxPercentText = CreateCenteredText(panel, "SFXPercentText", "100%", 22f, assets.tmpFont, new Vector2(210f, -155f), new Vector2(90f, 36f));
+        CreateCenteredText(settingsBox, "SFXLabel", "SFX Volume:", 22f, assets.tmpFont, new Vector2(-240f, -155f), new Vector2(180f, 36f));
+        Slider sfxSlider = CreateSlider(settingsBox, "SFXSlider", assets, new Vector2(10f, -155f), new Vector2(280f, 28f), true);
+        TMP_Text sfxPercentText = CreateCenteredText(settingsBox, "SFXPercentText", "100%", 22f, assets.tmpFont, new Vector2(210f, -155f), new Vector2(90f, 36f));
 
-        UnityEventTools.AddPersistentListener(nameInput.onValueChanged, settingsUI.OnNameChanged);
+        UnityEventTools.AddPersistentListener(nameInput.onEndEdit, settingsUI.OnNameChanged);
         UnityEventTools.AddPersistentListener(musicSlider.onValueChanged, settingsUI.OnMusicVolumeChanged);
         UnityEventTools.AddPersistentListener(sfxSlider.onValueChanged, settingsUI.OnSFXVolumeChanged);
 
-        Button backBtn = CreateCenteredButton(panel, "SettingsBackButton", "Back", assets, Hex("#475569"), new Vector2(0f, -245f), new Vector2(220f, 54f), out _);
+        Button backBtn = CreateCenteredButton(settingsBox, "SettingsBackButton", "Back", assets, Hex("#475569"), new Vector2(0f, -245f), new Vector2(220f, 54f), out _);
 
         if (inMatchDefault)
         {
@@ -1530,6 +1590,9 @@ public static class T13SceneAndPrefabBuilder
 
         Button btn = btnObj.GetComponent<Button>();
         btn.targetGraphic = img;
+        Navigation nav = btn.navigation;
+        nav.mode = Navigation.Mode.None;
+        btn.navigation = nav;
 
         labelText = CreateTmpText(btnObj, "Text", label, 22f, TextAlignmentOptions.Center, assets.tmpFont);
         StretchFull(labelText.rectTransform);

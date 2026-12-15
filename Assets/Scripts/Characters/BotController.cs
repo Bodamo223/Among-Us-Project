@@ -20,6 +20,7 @@ public class BotController : MonoBehaviour
     [Header("Navigation Waypoints")]
     [SerializeField] private Waypoint[] roomWaypoints;
     [SerializeField] private Waypoint[] taskWaypoints;
+    [SerializeField] private TaskLocation[] taskLocations;
 
     private readonly List<GameObject> bodyObjectsBuffer = new List<GameObject>();
     private readonly List<Character> livingVoteCandidates = new List<Character>();
@@ -45,7 +46,8 @@ public class BotController : MonoBehaviour
         ReviveSystem revive,
         MeetingManager meeting,
         VotingManager voting,
-        Waypoint[] waypoints)
+        Waypoint[] waypoints,
+        TaskLocation[] locations = null)
     {
         gameManager = gm;
         taskManager = tasks;
@@ -55,6 +57,7 @@ public class BotController : MonoBehaviour
         votingManager = voting;
         roomWaypoints = waypoints;
         taskWaypoints = waypoints;
+        taskLocations = locations;
     }
 
     private void Awake()
@@ -80,6 +83,14 @@ public class BotController : MonoBehaviour
             ResetNavigationState();
             botMovement?.StopMovement();
             return;
+        }
+
+        // If bot was just revived inside a room, detect the enclosing room waypoint so it exits via ReturnToHall.
+        if (currentState == BotState.Dead)
+        {
+            currentState = BotState.Idle;
+            idleTimer = UnityEngine.Random.Range(0.5f, 1.5f);
+            currentRoomWaypoint = FindNearestRoomWaypoint(transform.position, 4.5f);
         }
 
         if (gameManager == null)
@@ -405,6 +416,8 @@ public class BotController : MonoBehaviour
                 {
                     return matchedWaypoint;
                 }
+
+                hasTargetTask = false;
             }
         }
 
@@ -419,8 +432,24 @@ public class BotController : MonoBehaviour
 
     private Waypoint FindWaypointForTask(TaskType taskType)
     {
-        string taskName = taskType.ToString();
+        // Match by closest room Waypoint to the actual TaskLocation of this TaskType.
+        if (taskLocations != null && roomWaypoints != null)
+        {
+            for (int i = 0; i < taskLocations.Length; i++)
+            {
+                TaskLocation loc = taskLocations[i];
+                if (loc != null && loc.TaskType == taskType)
+                {
+                    Waypoint nearest = FindNearestRoomWaypoint(loc.Position, float.MaxValue);
+                    if (nearest != null)
+                    {
+                        return nearest;
+                    }
+                }
+            }
+        }
 
+        string taskName = taskType.ToString();
         Waypoint match = FindMatchingWaypoint(taskWaypoints, taskName);
         if (match != null)
         {
@@ -428,6 +457,34 @@ public class BotController : MonoBehaviour
         }
 
         return FindMatchingWaypoint(roomWaypoints, taskName);
+    }
+
+    private Waypoint FindNearestRoomWaypoint(Vector3 position, float maxDistance)
+    {
+        if (roomWaypoints == null)
+        {
+            return null;
+        }
+
+        Waypoint nearest = null;
+        float bestDist = maxDistance;
+        for (int i = 0; i < roomWaypoints.Length; i++)
+        {
+            Waypoint wp = roomWaypoints[i];
+            if (wp == null || wp.IsHallPoint)
+            {
+                continue;
+            }
+
+            float d = Vector2.Distance(position, wp.Position);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                nearest = wp;
+            }
+        }
+
+        return nearest;
     }
 
     private static Waypoint FindMatchingWaypoint(Waypoint[] waypoints, string taskName)

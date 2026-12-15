@@ -78,6 +78,19 @@ public class Character : MonoBehaviour
         }
     }
 
+    public void SetFacingLeft(bool facingLeft)
+    {
+        if (bodyRenderer != null)
+        {
+            bodyRenderer.flipX = facingLeft;
+        }
+
+        if (visorRenderer != null)
+        {
+            visorRenderer.flipX = facingLeft;
+        }
+    }
+
     public void MarkKilled()
     {
         Status = CharacterStatus.Killed;

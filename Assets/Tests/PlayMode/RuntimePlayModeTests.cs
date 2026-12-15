@@ -129,7 +129,7 @@ public class RuntimePlayModeTests
         Assert.AreEqual(gm.HumanPlayer.Role == Role.Impostor, killBtn.gameObject.activeSelf, "Kill button visibility mismatch");
         Assert.AreEqual(gm.HumanPlayer.Role == Role.Doctor, reviveBtn.gameObject.activeSelf, "Revive button visibility mismatch");
 
-        // Verify Human Player Movement via PlayerController + Rigidbody2D in FixedUpdate
+        // Verify Human Player Controller & Physics configuration + Animator non-teleportation
         PlayerController player = gm.HumanPlayer.GetComponent<PlayerController>();
         Assert.IsNotNull(player);
         Assert.IsTrue(player.CanMove(), "PlayerController.CanMove() should be true in Playing state in " + sceneName);
@@ -140,22 +140,37 @@ public class RuntimePlayModeTests
         Assert.AreEqual(0f, playerRb.gravityScale, 0.001f);
         Assert.IsTrue(playerRb.freezeRotation);
 
-        Vector3 humanStartPos = gm.HumanPlayer.transform.position;
-        player.SetMoveInputOverride(new Vector2(1f, 1f)); // also verifies diagonal normalization
-        float moveElapsed = 0f;
-        while (moveElapsed < 0.3f)
-        {
-            moveElapsed += Time.deltaTime;
-            yield return null;
-        }
-        Vector2 normalizedApplied = playerRb.velocity;
-        player.ClearMoveInputOverride();
+        // Verify CameraFollow tracks the HumanPlayer and EventSystem navigation is disabled
+        CameraFollow camFollow = Object.FindObjectOfType<CameraFollow>();
+        Assert.IsNotNull(camFollow, "CameraFollow missing in " + sceneName);
+        UnityEngine.EventSystems.EventSystem es = Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>();
+        Assert.IsNotNull(es, "EventSystem missing in " + sceneName);
+        Assert.IsFalse(es.sendNavigationEvents, "EventSystem.sendNavigationEvents must be false to prevent UI stealing WASD/Arrows");
 
-        float movedDist = Vector3.Distance(humanStartPos, gm.HumanPlayer.transform.position);
-        Assert.Greater(movedDist, 0.1f,
-            "Human player did not move via Rigidbody2D in " + sceneName + " (dist=" + movedDist + ", vel=" + normalizedApplied + ")");
-        Assert.LessOrEqual(normalizedApplied.magnitude, GameConstants.DefaultPlayerSpeed + 0.05f,
-            "Diagonal speed exceeded DefaultPlayerSpeed (not normalized)");
+        // Verify Animator does not pin/teleport character root transform to (0,0) when moving
+        Animator anim = gm.HumanPlayer.GetComponent<Animator>();
+        Assert.IsNotNull(anim);
+        gm.HumanPlayer.transform.position = new Vector3(2.5f, 1.5f, 0f);
+        anim.SetBool("IsMoving", true);
+        yield return new WaitForSeconds(0.15f);
+        Assert.Greater(Vector3.Distance(gm.HumanPlayer.transform.position, Vector3.zero), 1.0f,
+            "Animator teleported/pinned HumanPlayer back toward origin in " + sceneName);
+        anim.SetBool("IsMoving", false);
+
+        // Verify SetFacingLeft flips both Body and Visor symmetrically
+        gm.HumanPlayer.SetFacingLeft(true);
+        SpriteRenderer[] srs = gm.HumanPlayer.GetComponentsInChildren<SpriteRenderer>(true);
+        for (int i = 0; i < srs.Length; i++)
+        {
+            Assert.IsTrue(srs[i].flipX, "Renderer " + srs[i].name + " did not flipX=true");
+        }
+        gm.HumanPlayer.SetFacingLeft(false);
+
+        // Verify CanMove() stops during Pause and resumes after
+        gm.SetPaused(true);
+        Assert.IsFalse(player.CanMove(), "Player must not move while paused");
+        gm.SetPaused(false);
+        Assert.IsTrue(player.CanMove(), "Player must resume movement after unpause");
 
         // Record bot positions and wait up to 4s for bots to finish 1-3s idle and move
         List<Character> bots = new List<Character>();

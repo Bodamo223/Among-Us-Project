@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -293,6 +295,201 @@ public class CoreGameplayTests
         Assert.IsNotNull(Object.FindObjectOfType<EmergencyButton>(), "Missing EmergencyButton in " + scenePath);
         Assert.AreEqual(4, Object.FindObjectsOfType<TaskLocation>().Length, "Expected 4 TaskLocations in " + scenePath);
         Assert.GreaterOrEqual(Object.FindObjectsOfType<Waypoint>().Length, expectedRooms + 1, "Missing Waypoints in " + scenePath);
+    }
+
+    [Test]
+    public void Regression_AnimationClips_HaveNoRootPositionOrScaleCurves()
+    {
+        string[] clipPaths =
+        {
+            "Assets/Animations/CharacterIdle.anim",
+            "Assets/Animations/CharacterWalk.anim"
+        };
+
+        for (int i = 0; i < clipPaths.Length; i++)
+        {
+            AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPaths[i]);
+            Assert.IsNotNull(clip, "Missing animation clip: " + clipPaths[i]);
+
+            EditorCurveBinding[] bindings = AnimationUtility.GetCurveBindings(clip);
+            Assert.Greater(bindings.Length, 0, "Expected animation curves in " + clipPaths[i]);
+
+            for (int b = 0; b < bindings.Length; b++)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(bindings[b].path),
+                    clipPaths[i] + " must not animate root path \"\" (" + bindings[b].propertyName + ")");
+                Assert.IsTrue(bindings[b].path == "Body" || bindings[b].path == "Visor",
+                    "Unexpected curve path '" + bindings[b].path + "' in " + clipPaths[i]);
+            }
+        }
+    }
+
+    [Test]
+    public void Regression_PrefabsAndPanelSprite_HaveApprovedSortingAndNineSlice()
+    {
+        string[] charPrefabPaths =
+        {
+            "Assets/Prefabs/Characters/HumanPlayer.prefab",
+            "Assets/Prefabs/Characters/BotPlayer.prefab"
+        };
+
+        for (int i = 0; i < charPrefabPaths.Length; i++)
+        {
+            GameObject charPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(charPrefabPaths[i]);
+            Assert.IsNotNull(charPrefab, "Missing prefab: " + charPrefabPaths[i]);
+
+            SpriteRenderer bodySr = charPrefab.transform.Find("Body")?.GetComponent<SpriteRenderer>();
+            SpriteRenderer visorSr = charPrefab.transform.Find("Visor")?.GetComponent<SpriteRenderer>();
+            Canvas nameCanvas = charPrefab.transform.Find("NameCanvas")?.GetComponent<Canvas>();
+
+            Assert.IsNotNull(bodySr);
+            Assert.IsNotNull(visorSr);
+            Assert.IsNotNull(nameCanvas);
+            Assert.AreEqual(3, bodySr.sortingOrder);
+            Assert.AreEqual(4, visorSr.sortingOrder);
+            Assert.AreEqual(10, nameCanvas.sortingOrder);
+        }
+
+        GameObject deadBodyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Gameplay/DeadBody.prefab");
+        Assert.IsNotNull(deadBodyPrefab, "Missing DeadBody.prefab");
+        SpriteRenderer deadSr = deadBodyPrefab.GetComponent<SpriteRenderer>();
+        Assert.IsNotNull(deadSr);
+        Assert.AreEqual(2, deadSr.sortingOrder);
+
+        Sprite panelSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/PanelSprite.png");
+        Assert.IsNotNull(panelSprite, "Missing Assets/Art/UI/PanelSprite.png");
+        Assert.AreEqual(new Vector4(8f, 8f, 8f, 8f), panelSprite.border, "PanelSprite must have 9-slice border (8,8,8,8)");
+    }
+
+    [Test]
+    public void Regression_Scenes_DisableEventSystemNavigationAndWireAudioManager()
+    {
+        Scene menuScene = EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
+        Assert.IsTrue(menuScene.IsValid());
+        EventSystem menuEs = Object.FindObjectOfType<EventSystem>();
+        Assert.IsNotNull(menuEs);
+        Assert.IsFalse(menuEs.sendNavigationEvents, "MainMenu EventSystem.sendNavigationEvents must be false");
+        AssertFieldNotNull(Object.FindObjectOfType<MainMenu>(true), "audioManager", "MainMenu");
+        AssertFieldNotNull(Object.FindObjectOfType<SettingsUI>(true), "audioManager", "MainMenu SettingsUI");
+
+        string[] levelPaths =
+        {
+            "Assets/Scenes/Level1.unity",
+            "Assets/Scenes/Level2.unity",
+            "Assets/Scenes/Level3.unity"
+        };
+
+        for (int i = 0; i < levelPaths.Length; i++)
+        {
+            Scene levelScene = EditorSceneManager.OpenScene(levelPaths[i], OpenSceneMode.Single);
+            Assert.IsTrue(levelScene.IsValid());
+
+            EventSystem es = Object.FindObjectOfType<EventSystem>();
+            Assert.IsNotNull(es, "Missing EventSystem in " + levelPaths[i]);
+            Assert.IsFalse(es.sendNavigationEvents, "sendNavigationEvents must be false in " + levelPaths[i]);
+
+            AssertFieldNotNull(Object.FindObjectOfType<KillSystem>(true), "audioManager", levelPaths[i] + " KillSystem");
+            AssertFieldNotNull(Object.FindObjectOfType<ReviveSystem>(true), "audioManager", levelPaths[i] + " ReviveSystem");
+            AssertFieldNotNull(Object.FindObjectOfType<MeetingManager>(true), "audioManager", levelPaths[i] + " MeetingManager");
+            AssertFieldNotNull(Object.FindObjectOfType<TaskManager>(true), "audioManager", levelPaths[i] + " TaskManager");
+            AssertFieldNotNull(Object.FindObjectOfType<SettingsUI>(true), "audioManager", levelPaths[i] + " SettingsUI");
+        }
+    }
+
+    [Test]
+    public void Regression_CharacterSetFacingLeft_FlipsBodyAndVisor()
+    {
+        GameObject root = new GameObject("FaceTestChar");
+        createdObjects.Add(root);
+        SpriteRenderer bodySr = new GameObject("Body").AddComponent<SpriteRenderer>();
+        SpriteRenderer visorSr = new GameObject("Visor").AddComponent<SpriteRenderer>();
+        bodySr.transform.SetParent(root.transform);
+        visorSr.transform.SetParent(root.transform);
+
+        Character ch = root.AddComponent<Character>();
+        SetPrivateField(ch, "bodyRenderer", bodySr);
+        SetPrivateField(ch, "visorRenderer", visorSr);
+
+        ch.SetFacingLeft(true);
+        Assert.IsTrue(bodySr.flipX);
+        Assert.IsTrue(visorSr.flipX);
+
+        ch.SetFacingLeft(false);
+        Assert.IsFalse(bodySr.flipX);
+        Assert.IsFalse(visorSr.flipX);
+    }
+
+    [Test]
+    public void Regression_TaskManagerNullPanelGuard_AndKillClosesHumanTaskPanel()
+    {
+        LevelSettings ls = CreateComponent<LevelSettings>("LS_Reg");
+        GameObject hallGo = new GameObject("Hall_Reg");
+        createdObjects.Add(hallGo);
+        Transform hall = hallGo.transform;
+        SetPrivateField(ls, "levelNumber", 1);
+        SetPrivateField(ls, "levelName", "TestLevel");
+        SetPrivateField(ls, "centralHallPoint", hall);
+        SetPrivateField(ls, "spawnPoints", new Transform[] { hall });
+        ScoreManager sm = CreateComponent<ScoreManager>("SM_Reg");
+        WinConditionManager wm = CreateComponent<WinConditionManager>("WM_Reg");
+        GameManager gm = CreateComponent<GameManager>("GM_Reg");
+        TaskManager tm = CreateComponent<TaskManager>("TM_Reg");
+        KillSystem ks = CreateComponent<KillSystem>("KS_Reg");
+
+        SetPrivateField(gm, "levelSettings", ls);
+        SetPrivateField(gm, "scoreManager", sm);
+        SetPrivateField(gm, "winConditionManager", wm);
+        SetPrivateField(tm, "gameManager", gm);
+        SetPrivateField(ks, "gameManager", gm);
+        SetPrivateField(ks, "taskManager", tm);
+
+        Character humanCrew = CreateComponent<Character>("HumanCrew");
+        humanCrew.Initialize(0, "Human", Color.green, "Green", true);
+        humanCrew.AssignRole(Role.Crewmate);
+        humanCrew.transform.position = Vector3.zero;
+
+        Character imp = CreateComponent<Character>("Imp");
+        imp.Initialize(1, "Imp", Color.red, "Red", false);
+        imp.AssignRole(Role.Impostor);
+        imp.transform.position = new Vector3(0.5f, 0f, 0f);
+        imp.SetKillCooldown(0f);
+
+        List<Character> roster = new List<Character> { humanCrew, imp };
+        gm.InitializeMatch(roster);
+        gm.BeginGameplay();
+        imp.SetKillCooldown(0f);
+        tm.AssignTasks(roster, 4);
+
+        TaskLocation loc = CreateComponent<TaskLocation>("TaskLoc_Wiring");
+        SetPrivateField(loc, "taskType", TaskType.Wiring);
+        loc.transform.position = Vector3.zero;
+
+        // Null panel guard: wiringPanel is null -> TryOpenTask returns false cleanly
+        Assert.IsFalse(tm.TryOpenTask(humanCrew, loc));
+        Assert.IsFalse(tm.HasOpenTaskPanel);
+
+        // With panel wired -> opens, then KillSystem.TryKill closes active human task panel
+        GameObject wiringPanel = new GameObject("WiringPanel");
+        createdObjects.Add(wiringPanel);
+        wiringPanel.SetActive(false);
+        SetPrivateField(tm, "wiringPanel", wiringPanel);
+
+        Assert.IsTrue(tm.TryOpenTask(humanCrew, loc));
+        Assert.IsTrue(tm.HasOpenTaskPanel);
+        Assert.IsTrue(wiringPanel.activeSelf);
+
+        Assert.IsTrue(ks.TryKill(imp));
+        Assert.IsFalse(humanCrew.IsAlive);
+        Assert.IsFalse(tm.HasOpenTaskPanel);
+        Assert.IsFalse(wiringPanel.activeSelf);
+    }
+
+    private static void AssertFieldNotNull(object target, string fieldName, string context)
+    {
+        Assert.IsNotNull(target, "Missing component for " + context);
+        var field = target.GetType().GetField(fieldName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.IsNotNull(field, "Missing field " + fieldName + " on " + context);
+        Assert.IsNotNull(field.GetValue(target) as Object, "Unassigned " + fieldName + " on " + context);
     }
 
     private static void AssertNoMissingScripts(Scene scene)

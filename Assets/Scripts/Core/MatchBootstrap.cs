@@ -98,7 +98,7 @@ public class MatchBootstrap : MonoBehaviour
                 PlayerController player = character.GetComponent<PlayerController>();
                 if (player != null)
                 {
-                    player.InitializeSystems(gameManager, taskManager, killSystem, reviveSystem, meetingManager, emergencyButton, taskLocations);
+                    player.InitializeSystems(gameManager, taskManager, killSystem, reviveSystem, meetingManager, emergencyButton, taskLocations, audioManager);
                 }
             }
             else
@@ -112,7 +112,7 @@ public class MatchBootstrap : MonoBehaviour
                 BotController bot = character.GetComponent<BotController>();
                 if (bot != null)
                 {
-                    bot.InitializeSystems(gameManager, taskManager, killSystem, reviveSystem, meetingManager, votingManager, roomWaypoints);
+                    bot.InitializeSystems(gameManager, taskManager, killSystem, reviveSystem, meetingManager, votingManager, roomWaypoints, taskLocations);
                 }
             }
         }

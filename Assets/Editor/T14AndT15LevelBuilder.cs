@@ -584,11 +584,17 @@ public static class T14AndT15LevelBuilder
 
     private static void WireSharedLevelSystems(Scene scene, LevelSettings levelSettings, EmergencyButton emergencyButton)
     {
-        if (Object.FindObjectOfType<EventSystem>() == null)
+        EventSystem existingEs = Object.FindObjectOfType<EventSystem>();
+        if (existingEs == null)
         {
             GameObject esObj = new GameObject("EventSystem");
-            esObj.AddComponent<EventSystem>();
+            EventSystem es = esObj.AddComponent<EventSystem>();
+            es.sendNavigationEvents = false;
             esObj.AddComponent<StandaloneInputModule>();
+        }
+        else
+        {
+            existingEs.sendNavigationEvents = false;
         }
 
         AudioManager audioManager = CreateAudioManager();
@@ -643,17 +649,34 @@ public static class T14AndT15LevelBuilder
         gmSo.FindProperty("levelSettings").objectReferenceValue = levelSettings;
         gmSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // MeetingManager -> EmergencyButton
+        // MeetingManager -> EmergencyButton & AudioManager
         SerializedObject mmSo = new SerializedObject(meetingManager);
         mmSo.FindProperty("emergencyButton").objectReferenceValue = emergencyButton;
+        mmSo.FindProperty("audioManager").objectReferenceValue = audioManager;
         mmSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // TaskManager -> 4 Task Panels
+        // KillSystem & ReviveSystem -> AudioManager
+        if (killSystem != null)
+        {
+            SerializedObject ksSo = new SerializedObject(killSystem);
+            ksSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            ksSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        if (reviveSystem != null)
+        {
+            SerializedObject rsSo = new SerializedObject(reviveSystem);
+            rsSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            rsSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // TaskManager -> 4 Task Panels & AudioManager
         SerializedObject tmSo = new SerializedObject(taskManager);
         tmSo.FindProperty("wiringPanel").objectReferenceValue = wiringTask != null ? wiringTask.gameObject : null;
         tmSo.FindProperty("swipeCardPanel").objectReferenceValue = swipeCardTask != null ? swipeCardTask.gameObject : null;
         tmSo.FindProperty("downloadPanel").objectReferenceValue = downloadTask != null ? downloadTask.gameObject : null;
         tmSo.FindProperty("towelsPanel").objectReferenceValue = towelsTask != null ? towelsTask.gameObject : null;
+        tmSo.FindProperty("audioManager").objectReferenceValue = audioManager;
         tmSo.ApplyModifiedPropertiesWithoutUndo();
 
         // MatchBootstrap
@@ -707,6 +730,14 @@ public static class T14AndT15LevelBuilder
             pmSo.FindProperty("settingsUI").objectReferenceValue = settingsUI;
             pmSo.FindProperty("audioManager").objectReferenceValue = audioManager;
             pmSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // SettingsUI
+        if (settingsUI != null)
+        {
+            SerializedObject suiSo = new SerializedObject(settingsUI);
+            suiSo.FindProperty("audioManager").objectReferenceValue = audioManager;
+            suiSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // GameOverUI

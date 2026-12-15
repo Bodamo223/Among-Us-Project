@@ -164,9 +164,17 @@ public class BotMovement : MonoBehaviour
 
         rb.velocity = direction * speed;
 
-        if (bodyRenderer != null && Mathf.Abs(direction.x) > 0.01f)
+        if (Mathf.Abs(direction.x) > 0.01f)
         {
-            bodyRenderer.flipX = direction.x < 0f;
+            bool facingLeft = direction.x < 0f;
+            if (character != null)
+            {
+                character.SetFacingLeft(facingLeft);
+            }
+            else if (bodyRenderer != null)
+            {
+                bodyRenderer.flipX = facingLeft;
+            }
         }
 
         UpdateAnimator(true);

@@ -538,10 +538,11 @@
       "status": "done",
       "evidence": [
         "Registered all 4 scenes in ProjectSettings/EditorBuildSettings.asset",
+        "Gameplay Stabilization Pass: fixed 19 runtime/animation/UI/audio/test issues (docs/BUG_REPORT.md, docs/REGRESSION_REPORT.md)",
         "Unity PlayMode (Logs/playmode_results.xml): PASS 3/3 across Level1, Level2, Level3",
-        "Unity EditMode (Logs/t16_editmode_results.xml): PASS 7/7",
+        "Unity EditMode (Logs/t16_editmode_results.xml): PASS 12/12 (includes 5 stabilization regression tests)",
         "Updated tasks/TEST_MATRIX.md; Interactive full-match human playtest explicitly marked NOT RUN",
-        "code-reviewer: APPROVE; qa-tester: PASS"
+        "gameplay-developer: CLEAN; code-reviewer: APPROVED; qa-tester: PASS"
       ],
       "review": "APPROVE (code-reviewer)",
       "blocker": null

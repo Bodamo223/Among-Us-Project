@@ -185,6 +185,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameManager: {fileID: 8852383865458198393}
+  audioManager: {fileID: 0}
   wiringPanel: {fileID: 0}
   swipeCardPanel: {fileID: 0}
   downloadPanel: {fileID: 0}
@@ -204,6 +205,7 @@ MonoBehaviour:
   gameManager: {fileID: 8852383865458198393}
   taskManager: {fileID: 3117204858212839061}
   meetingManager: {fileID: 1669200048561505505}
+  audioManager: {fileID: 0}
   deadBodyPrefab: {fileID: 2762801780325854437, guid: 34dd329d2e6da844a8fb15c6be515151, type: 3}
   deadBodiesParent: {fileID: 3728529932814046807}
   wallsLayer:
@@ -225,6 +227,7 @@ MonoBehaviour:
   gameManager: {fileID: 8852383865458198393}
   taskManager: {fileID: 3117204858212839061}
   killSystem: {fileID: 8342397623505600629}
+  audioManager: {fileID: 0}
   wallsLayer:
     serializedVersion: 2
     m_Bits: 256
@@ -247,6 +250,7 @@ MonoBehaviour:
   votingManager: {fileID: 1701387564133405695}
   emergencyButton: {fileID: 0}
   killSystem: {fileID: 8342397623505600629}
+  audioManager: {fileID: 0}
   wallsLayer:
     serializedVersion: 2
     m_Bits: 256

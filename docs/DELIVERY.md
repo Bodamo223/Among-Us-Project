@@ -9,14 +9,14 @@
 
 ## 1. نتائج البناء والاختبارات الفعلية (Verified Build & Test Results)
 - **Windows Standalone Build (`StandaloneWindows64`)**: **`PASS`**
-  - ملف التنفيذ: `Builds/AmongUs.exe` (مُنشأ عبر `BuildAndVerifyTool.BuildWindowsStandalone` في `Logs/unity_t17_windows_build_r2.log`، رمز خروج `0`).
+  - ملف التنفيذ: `Builds/AmongUs.exe` (مُنشأ عبر `BuildAndVerifyTool.BuildWindowsStandalone` في `Logs/unity_t17_windows_build_stab.log`، رمز خروج `0`، واختبار تشغيل أولي `Logs/standalone_player_stab.log` بدون استثناءات).
   - المشاهد المدمجة بالترتيب في `ProjectSettings/EditorBuildSettings.asset`:
     0. `Assets/Scenes/MainMenu.unity`
     1. `Assets/Scenes/Level1.unity` (`The Spaceship` — 4 غرف، سرعة 3، Cooldown 30s، 2 مهام)
     2. `Assets/Scenes/Level2.unity` (`The Space Station` — 5 غرف، سرعة 3.5، Cooldown 25s، 3 مهام)
     3. `Assets/Scenes/Level3.unity` (`The Alien Base` — 6 غرف، سرعة 4، Cooldown 20s، 4 مهام)
-- **Unity Test Framework (PlayMode — `Logs/playmode_results.xml`)**: **`PASS 3/3`** (`Level1`, `Level2`, `Level3`: تهيئة المباراة، الانتقال الطبيعي `Intro -> Playing` بعد Cutscene وRole Reveal، حركة اللاعب البشري عبر `Rigidbody2D`، حركة الـ Bots، ظهور الـ HUD حسب الدور، وعرض الأسماء أفقيًا بدون التفاف).
-- **Unity Test Framework (EditMode — `Logs/t16_editmode_results.xml`)**: **`PASS 7/7`** (`failed="0"`, `skipped="0"`).
+- **Unity Test Framework (PlayMode — `Logs/playmode_results.xml`)**: **`PASS 3/3`** (`Level1`, `Level2`, `Level3`: تهيئة المباراة، الانتقال الطبيعي `Intro -> Playing` بعد Cutscene وRole Reveal، ثبات `Animator` و`CameraFollow`، `EventSystem.sendNavigationEvents == false`، `SetFacingLeft`، `SetPaused`، حركة الـ Bots، ظهور الـ HUD حسب الدور، وعرض الأسماء أفقيًا بدون التفاف).
+- **Unity Test Framework (EditMode — `Logs/t16_editmode_results.xml`)**: **`PASS 12/12`** (`failed="0"`, `skipped="0"` — تشمل اختبارات الارتداد لإصلاحات الاستقرار، وتفاصيلها في [BUG_REPORT.md](file:///c:/Users/kingt/Desktop/AmongUs_project/My%20project/docs/BUG_REPORT.md) و[REGRESSION_REPORT.md](file:///c:/Users/kingt/Desktop/AmongUs_project/My%20project/docs/REGRESSION_REPORT.md)).
 - **التجربة التفاعلية اليدوية الكاملة (Full Interactive Human Match)**: **`NOT RUN`** (يُنصح بتشغيل `Builds/AmongUs.exe` لتجربة مباراة كاملة قبل تسجيل فيديو العرض).
 
 ---

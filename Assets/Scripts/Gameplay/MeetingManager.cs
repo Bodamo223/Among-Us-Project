@@ -12,12 +12,14 @@ public class MeetingManager : MonoBehaviour
     [SerializeField] private VotingManager votingManager;
     [SerializeField] private EmergencyButton emergencyButton;
     [SerializeField] private KillSystem killSystem;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Report Validation")]
     [SerializeField] private LayerMask wallsLayer;
     [SerializeField] private float reportRange = GameConstants.ActionRange;
 
     private readonly List<GameObject> trackedBodies = new List<GameObject>();
+    private Character pendingEjectedCharacter;
 
     public bool IsMeetingActive { get; private set; }
     public float VotingTimeRemaining { get; private set; }
@@ -82,6 +84,10 @@ public class MeetingManager : MonoBehaviour
                 continue;
             }
 
+            if (audioManager != null)
+            {
+                audioManager.PlayReportSFX();
+            }
             StartMeeting();
             return true;
         }
@@ -102,6 +108,10 @@ public class MeetingManager : MonoBehaviour
         }
 
         caller.MarkEmergencyUsed();
+        if (audioManager != null)
+        {
+            audioManager.PlayMeetingAlarmSFX();
+        }
         StartMeeting();
         return true;
     }
@@ -205,6 +215,7 @@ public class MeetingManager : MonoBehaviour
         }
 
         ClearAllBodies();
+        pendingEjectedCharacter = ejectedCharacter;
 
         int completed = gameManager.CompletedTasks;
         int required = gameManager.RequiredTasks;
@@ -213,20 +224,32 @@ public class MeetingManager : MonoBehaviour
             taskManager.CalculateProgress(gameManager.Characters, out completed, out required);
         }
 
-        gameManager.OnCharacterEjected(ejectedCharacter, completed, required);
-
-        if (gameManager.IsMatchEnded)
-        {
-            IsMeetingActive = false;
-        }
+        // Sync task progress immediately while keeping State = MeetingResult for the full 3 seconds.
+        gameManager.UpdateTaskProgress(completed, required);
     }
 
     private void FinishMeetingResultPhase()
     {
+        int completed = gameManager.CompletedTasks;
+        int required = gameManager.RequiredTasks;
+        if (taskManager != null)
+        {
+            taskManager.CalculateProgress(gameManager.Characters, out completed, out required);
+        }
+
+        Character ejected = pendingEjectedCharacter;
+        pendingEjectedCharacter = null;
+
+        gameManager.OnCharacterEjected(ejected, completed, required);
+
         if (!gameManager.IsMatchEnded)
         {
             ReturnLivingCharactersToSpawnPoints();
             gameManager.ResumePlayingAfterMeeting();
+            if (audioManager != null)
+            {
+                audioManager.PlayGameplayMusic();
+            }
         }
 
         IsMeetingActive = false;

@@ -149,6 +149,7 @@ public class WiringTask : MonoBehaviour
     {
         selectedLeftColor = -1;
         isCompleted = false;
+        ShuffleRightWirePositions();
 
         for (int i = 0; i < WireCount; i++)
         {
@@ -157,6 +158,40 @@ public class WiringTask : MonoBehaviour
         }
 
         SetStatus("Connected: 0/" + WireCount);
+    }
+
+    private void ShuffleRightWirePositions()
+    {
+        if (rightWireButtons == null || rightWireButtons.Length < WireCount)
+        {
+            return;
+        }
+
+        float[] yPositions = new float[WireCount];
+        for (int i = 0; i < WireCount; i++)
+        {
+            if (rightWireButtons[i] == null)
+            {
+                return;
+            }
+            yPositions[i] = rightWireButtons[i].GetComponent<RectTransform>().anchoredPosition.y;
+        }
+
+        for (int i = WireCount - 1; i > 0; i--)
+        {
+            int swapIndex = UnityEngine.Random.Range(0, i + 1);
+            float tmp = yPositions[i];
+            yPositions[i] = yPositions[swapIndex];
+            yPositions[swapIndex] = tmp;
+        }
+
+        for (int i = 0; i < WireCount; i++)
+        {
+            RectTransform rt = rightWireButtons[i].GetComponent<RectTransform>();
+            Vector2 pos = rt.anchoredPosition;
+            pos.y = yPositions[i];
+            rt.anchoredPosition = pos;
+        }
     }
 
     private void UpdateWireVisual(int colorIndex, bool connected)
@@ -173,7 +208,25 @@ public class WiringTask : MonoBehaviour
 
         if (connectionIndicators != null && colorIndex < connectionIndicators.Length && connectionIndicators[colorIndex] != null)
         {
-            connectionIndicators[colorIndex].gameObject.SetActive(connected);
+            Image indicator = connectionIndicators[colorIndex];
+            indicator.gameObject.SetActive(connected);
+
+            if (connected && leftWireButtons != null && rightWireButtons != null
+                && colorIndex < leftWireButtons.Length && colorIndex < rightWireButtons.Length
+                && leftWireButtons[colorIndex] != null && rightWireButtons[colorIndex] != null)
+            {
+                RectTransform leftRect = leftWireButtons[colorIndex].GetComponent<RectTransform>();
+                RectTransform rightRect = rightWireButtons[colorIndex].GetComponent<RectTransform>();
+                RectTransform lineRect = indicator.rectTransform;
+
+                Vector2 start = leftRect.anchoredPosition;
+                Vector2 end = rightRect.anchoredPosition;
+                Vector2 diff = end - start;
+                lineRect.anchoredPosition = (start + end) * 0.5f;
+                lineRect.sizeDelta = new Vector2(diff.magnitude, lineRect.sizeDelta.y);
+                float angle = Mathf.Atan2(diff.y, diff.x) * Mathf.Rad2Deg;
+                lineRect.localRotation = Quaternion.Euler(0f, 0f, angle);
+            }
         }
     }
 

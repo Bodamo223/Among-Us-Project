@@ -99,21 +99,28 @@ public class GameplayUI : MonoBehaviour
 
     public void OnKillButtonClicked()
     {
-        Character human = gameManager != null ? gameManager.HumanPlayer : null;
+        if (gameManager == null || gameManager.State != GameState.Playing || gameManager.IsPaused)
+        {
+            return;
+        }
+
+        Character human = gameManager.HumanPlayer;
         if (human == null || killSystem == null)
         {
             return;
         }
 
-        if (killSystem.TryKill(human) && audioManager != null)
-        {
-            audioManager.PlayKillSFX();
-        }
+        killSystem.TryKill(human);
     }
 
     public void OnReviveButtonClicked()
     {
-        Character human = gameManager != null ? gameManager.HumanPlayer : null;
+        if (gameManager == null || gameManager.State != GameState.Playing || gameManager.IsPaused)
+        {
+            return;
+        }
+
+        Character human = gameManager.HumanPlayer;
         if (human == null || reviveSystem == null)
         {
             return;
@@ -124,43 +131,52 @@ public class GameplayUI : MonoBehaviour
 
     public void OnReportButtonClicked()
     {
-        Character human = gameManager != null ? gameManager.HumanPlayer : null;
+        if (gameManager == null || gameManager.State != GameState.Playing || gameManager.IsPaused)
+        {
+            return;
+        }
+
+        Character human = gameManager.HumanPlayer;
         if (human == null || meetingManager == null)
         {
             return;
         }
 
         List<GameObject> activeBodyObjects = BuildActiveBodyObjectList();
-        if (meetingManager.TryReport(human, activeBodyObjects) && audioManager != null)
-        {
-            audioManager.PlayReportSFX();
-        }
+        meetingManager.TryReport(human, activeBodyObjects);
     }
 
     public void OnUseButtonClicked()
     {
-        Character human = gameManager != null ? gameManager.HumanPlayer : null;
+        if (gameManager == null || gameManager.State != GameState.Playing || gameManager.IsPaused)
+        {
+            return;
+        }
+
+        if (taskManager != null && taskManager.HasOpenTaskPanel)
+        {
+            return;
+        }
+
+        Character human = gameManager.HumanPlayer;
         if (human == null)
         {
             return;
         }
 
+        Vector3 humanPos = human.transform.position;
         TaskLocation nearestTask = FindNearestValidTaskLocation(human);
-        if (nearestTask != null && taskManager != null && taskManager.TryOpenTask(human, nearestTask))
+        float taskDist = nearestTask != null ? Vector2.Distance(humanPos, nearestTask.Position) : float.MaxValue;
+        float emergencyDist = CanUseEmergencyButton(human) ? Vector2.Distance(humanPos, emergencyButton.Position) : float.MaxValue;
+
+        if (emergencyDist < taskDist && meetingManager != null && meetingManager.TryEmergencyMeeting(human))
         {
-            if (audioManager != null)
-            {
-                audioManager.PlayButtonClickSFX();
-            }
             return;
         }
 
-        if (CanUseEmergencyButton(human) && meetingManager != null && meetingManager.TryEmergencyMeeting(human))
+        if (nearestTask != null && taskManager != null && taskManager.TryOpenTask(human, nearestTask) && audioManager != null)
         {
-            if (audioManager != null)
-            {
-                audioManager.PlayMeetingAlarmSFX();
-            }
+            audioManager.PlayButtonClickSFX();
         }
     }
 
@@ -390,13 +406,35 @@ public class GameplayUI : MonoBehaviour
 
         if (spectatorReviveInfoText != null)
         {
-            bool canBeRevived = human.Status == CharacterStatus.Killed && HasDoctorWithAvailableRevive();
+            bool canBeRevived = human.Status == CharacterStatus.Killed
+                && HasDoctorWithAvailableRevive()
+                && HasRevivableBodyFor(human.Id);
             spectatorReviveInfoText.gameObject.SetActive(canBeRevived);
             if (canBeRevived)
             {
                 spectatorReviveInfoText.text = "You can still be revived by the Doctor.";
             }
         }
+    }
+
+    private bool HasRevivableBodyFor(int characterId)
+    {
+        if (killSystem == null || killSystem.ActiveBodies == null)
+        {
+            return false;
+        }
+
+        IReadOnlyList<DeadBody> bodies = killSystem.ActiveBodies;
+        for (int i = 0; i < bodies.Count; i++)
+        {
+            DeadBody body = bodies[i];
+            if (body != null && body.VictimId == characterId && body.IsRevivable)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool HasDoctorWithAvailableRevive()

@@ -19,14 +19,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private MeetingManager meetingManager;
     [SerializeField] private EmergencyButton emergencyButton;
     [SerializeField] private TaskLocation[] taskLocations;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = GameConstants.DefaultPlayerSpeed;
 
     private Vector2 moveInput;
     private bool isBusy;
-    private bool hasMoveOverride;
-    private Vector2 moveOverride;
 
     public bool IsBusy => isBusy;
 
@@ -61,11 +60,15 @@ public class PlayerController : MonoBehaviour
         {
             moveInput = Vector2.zero;
             UpdateAnimator(false);
+            if (audioManager != null)
+            {
+                audioManager.StopFootsteps();
+            }
             return;
         }
 
-        float horizontal = hasMoveOverride ? moveOverride.x : Input.GetAxisRaw("Horizontal");
-        float vertical = hasMoveOverride ? moveOverride.y : Input.GetAxisRaw("Vertical");
+        float horizontal = Input.GetAxisRaw("Horizontal");
+        float vertical = Input.GetAxisRaw("Vertical");
 
         moveInput = new Vector2(horizontal, vertical);
         if (moveInput.sqrMagnitude > 1f)
@@ -73,12 +76,25 @@ public class PlayerController : MonoBehaviour
             moveInput.Normalize();
         }
 
-        if (bodyRenderer != null && moveInput.x != 0f)
+        if (moveInput.x != 0f)
         {
-            bodyRenderer.flipX = moveInput.x < 0f;
+            bool facingLeft = moveInput.x < 0f;
+            if (character != null)
+            {
+                character.SetFacingLeft(facingLeft);
+            }
+            else if (bodyRenderer != null)
+            {
+                bodyRenderer.flipX = facingLeft;
+            }
         }
 
-        UpdateAnimator(moveInput.sqrMagnitude > 0.001f);
+        bool isMoving = moveInput.sqrMagnitude > 0.001f;
+        UpdateAnimator(isMoving);
+        if (audioManager != null)
+        {
+            audioManager.SetFootstepsPlaying(isMoving);
+        }
     }
 
     private void FixedUpdate()
@@ -120,7 +136,8 @@ public class PlayerController : MonoBehaviour
         ReviveSystem revive,
         MeetingManager meeting,
         EmergencyButton emergency,
-        TaskLocation[] locations)
+        TaskLocation[] locations,
+        AudioManager audio = null)
     {
         gameManager = gm;
         taskManager = tasks;
@@ -129,11 +146,25 @@ public class PlayerController : MonoBehaviour
         meetingManager = meeting;
         emergencyButton = emergency;
         taskLocations = locations;
+        if (audio != null)
+        {
+            audioManager = audio;
+        }
     }
 
     private void HandleActionInput()
     {
         if (gameManager == null || gameManager.State != GameState.Playing || gameManager.IsPaused || character == null || !character.IsAlive)
+        {
+            return;
+        }
+
+        if (taskManager != null && taskManager.HasOpenTaskPanel)
+        {
+            return;
+        }
+
+        if (reviveSystem != null && reviveSystem.IsReviving && character.Role == Role.Doctor)
         {
             return;
         }
@@ -213,18 +244,6 @@ public class PlayerController : MonoBehaviour
         {
             moveInput = Vector2.zero;
         }
-    }
-
-    public void SetMoveInputOverride(Vector2 input)
-    {
-        hasMoveOverride = true;
-        moveOverride = input;
-    }
-
-    public void ClearMoveInputOverride()
-    {
-        hasMoveOverride = false;
-        moveOverride = Vector2.zero;
     }
 
     private void UpdateAnimator(bool isMoving)

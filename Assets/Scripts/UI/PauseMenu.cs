@@ -60,6 +60,11 @@ public class PauseMenu : MonoBehaviour
     {
         PlayClickSFX();
 
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+        {
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        }
+
         if (gameManager != null)
         {
             gameManager.SetPaused(false);
@@ -69,8 +74,7 @@ public class PauseMenu : MonoBehaviour
     public void OnRestartMatchClicked()
     {
         PlayClickSFX();
-        Time.timeScale = 1f;
-        LevelManager.LoadLevel(GetCurrentLevelNumber());
+        LevelManager.ReloadCurrentLevel();
     }
 
     public void OnSettingsClicked()
@@ -158,18 +162,6 @@ public class PauseMenu : MonoBehaviour
         {
             settingsPanel.SetActive(false);
         }
-    }
-
-    private int GetCurrentLevelNumber()
-    {
-        if (gameManager != null && gameManager.CurrentLevelSettings != null)
-        {
-            return gameManager.CurrentLevelSettings.LevelNumber;
-        }
-
-        return GameConfiguration.IsValidLevel(GameConfiguration.SelectedLevel)
-            ? GameConfiguration.SelectedLevel
-            : 1;
     }
 
     private void PlayClickSFX()

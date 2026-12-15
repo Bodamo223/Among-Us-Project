@@ -90,7 +90,8 @@ public class VotingUI : MonoBehaviour
 
     public void OnConfirmVoteClicked()
     {
-        if (gameManager == null || votingManager == null || selectedTargetId == GameConstants.SkipVoteId)
+        if (gameManager == null || gameManager.State != GameState.Voting || gameManager.IsPaused
+            || votingManager == null || selectedTargetId == GameConstants.SkipVoteId)
         {
             return;
         }
@@ -114,7 +115,7 @@ public class VotingUI : MonoBehaviour
 
     public void OnSkipVoteClicked()
     {
-        if (gameManager == null || votingManager == null)
+        if (gameManager == null || gameManager.State != GameState.Voting || gameManager.IsPaused || votingManager == null)
         {
             return;
         }
@@ -228,6 +229,8 @@ public class VotingUI : MonoBehaviour
         if (slot.nameText != null)
         {
             slot.nameText.text = character.DisplayName;
+            bool humanIsImpostor = gameManager != null && gameManager.HumanPlayer != null && gameManager.HumanPlayer.Role == Role.Impostor;
+            slot.nameText.color = (humanIsImpostor && character.Role == Role.Impostor) ? Color.red : Color.white;
         }
 
         if (slot.colorSwatch != null)
@@ -251,7 +254,12 @@ public class VotingUI : MonoBehaviour
 
     private void SelectTarget(int targetId)
     {
-        Character human = gameManager != null ? gameManager.HumanPlayer : null;
+        if (gameManager == null || gameManager.State != GameState.Voting || gameManager.IsPaused)
+        {
+            return;
+        }
+
+        Character human = gameManager.HumanPlayer;
         if (human == null || !human.IsAlive)
         {
             return;

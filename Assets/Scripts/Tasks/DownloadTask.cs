@@ -126,9 +126,12 @@ public class DownloadTask : MonoBehaviour
         if (progressBar != null)
         {
             progressBar.value = normalizedProgress;
+            if (fillImage != null)
+            {
+                fillImage.fillAmount = 1f;
+            }
         }
-
-        if (fillImage != null)
+        else if (fillImage != null)
         {
             fillImage.fillAmount = normalizedProgress;
         }

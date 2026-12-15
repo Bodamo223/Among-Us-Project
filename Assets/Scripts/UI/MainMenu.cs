@@ -17,6 +17,7 @@ public class MainMenu : MonoBehaviour
     [Header("Optional Sub-Controllers")]
     [SerializeField] private LevelSelectionUI levelSelectionUI;
     [SerializeField] private SettingsUI settingsUI;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Match Configuration UI")]
     [SerializeField] private TMP_Text selectedLevelText;
@@ -48,15 +49,26 @@ public class MainMenu : MonoBehaviour
 
         RefreshConfigurationUI();
         ShowMainMenu();
+
+        if (audioManager == null)
+        {
+            audioManager = FindObjectOfType<AudioManager>();
+        }
+        if (audioManager != null)
+        {
+            audioManager.PlayMenuMusic();
+        }
     }
 
     public void ShowMainMenu()
     {
+        PlayClickSFX();
         SetActivePanel(mainMenuPanel);
     }
 
     public void OpenLevelSelection()
     {
+        PlayClickSFX();
         SetActivePanel(levelSelectionPanel);
 
         if (levelSelectionUI != null)
@@ -67,6 +79,7 @@ public class MainMenu : MonoBehaviour
 
     public void OpenGameConfiguration(int selectedLevelNumber)
     {
+        PlayClickSFX();
         if (!LevelManager.IsLevelUnlocked(selectedLevelNumber))
         {
             SetConfigError($"Level {selectedLevelNumber} is locked.");
@@ -81,11 +94,13 @@ public class MainMenu : MonoBehaviour
 
     public void OpenHowToPlay()
     {
+        PlayClickSFX();
         SetActivePanel(howToPlayPanel);
     }
 
     public void OpenSettings()
     {
+        PlayClickSFX();
         SetActivePanel(settingsPanel);
 
         if (settingsUI != null)
@@ -97,23 +112,27 @@ public class MainMenu : MonoBehaviour
 
     public void ExitGame()
     {
+        PlayClickSFX();
         Application.Quit();
     }
 
     public void SelectTotalPlayers(int count)
     {
+        PlayClickSFX();
         selectedTotalPlayers = count;
         RefreshConfigurationUI();
     }
 
     public void SelectImpostorCount(int count)
     {
+        PlayClickSFX();
         selectedImpostorCount = count;
         RefreshConfigurationUI();
     }
 
     public void StartMatch()
     {
+        PlayClickSFX();
         if (!LevelManager.IsLevelUnlocked(selectedLevel))
         {
             SetConfigError($"Level {selectedLevel} is locked.");
@@ -186,6 +205,14 @@ public class MainMenu : MonoBehaviour
         if (configErrorText != null)
         {
             configErrorText.text = message;
+        }
+    }
+
+    private void PlayClickSFX()
+    {
+        if (audioManager != null)
+        {
+            audioManager.PlayButtonClickSFX();
         }
     }
 

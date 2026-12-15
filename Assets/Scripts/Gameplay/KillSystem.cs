@@ -10,6 +10,7 @@ public class KillSystem : MonoBehaviour
     [SerializeField] private GameManager gameManager;
     [SerializeField] private TaskManager taskManager;
     [SerializeField] private MeetingManager meetingManager;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Dead Body Spawning")]
     [SerializeField] private GameObject deadBodyPrefab;
@@ -105,6 +106,16 @@ public class KillSystem : MonoBehaviour
         }
 
         target.MarkKilled();
+
+        if (target.IsHuman && taskManager != null)
+        {
+            taskManager.CloseActiveTaskPanel();
+        }
+
+        if (audioManager != null)
+        {
+            audioManager.PlayKillSFX();
+        }
 
         if (deadBodyPrefab != null)
         {

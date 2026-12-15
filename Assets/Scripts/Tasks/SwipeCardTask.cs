@@ -108,7 +108,7 @@ public class SwipeCardTask : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             float scaleFactor = GetCanvasScaleFactor();
             Vector2 anchoredPos = cardTransform.anchoredPosition;
-            anchoredPos.x += eventData.delta.x / scaleFactor;
+            anchoredPos.x = Mathf.Clamp(anchoredPos.x + eventData.delta.x / scaleFactor, -220f, 220f);
             cardTransform.anchoredPosition = anchoredPos;
         }
     }
@@ -129,7 +129,7 @@ public class SwipeCardTask : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
 
         float duration = Time.time - dragStartTime;
-        float distance = eventData.position.x - dragStartPointerPosition.x;
+        float distance = (eventData.position.x - dragStartPointerPosition.x) / GetCanvasScaleFactor();
 
         if (distance < minSwipeDistance)
         {

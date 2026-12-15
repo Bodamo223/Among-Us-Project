@@ -16,6 +16,17 @@ public static class BuildAndVerifyTool
         "Assets/Scenes/Level3.unity"
     };
 
+    [MenuItem("AmongUs/Rebuild All Assets Prefabs And Scenes")]
+    public static void RebuildAllAssetsPrefabsAndScenes()
+    {
+        T12AssetAndLevel1Builder.BuildT12();
+        T13SceneAndPrefabBuilder.BuildT13();
+        T14AndT15LevelBuilder.BuildLevel2();
+        T14AndT15LevelBuilder.BuildLevel3();
+        RegisterAllFourScenes();
+        Debug.Log("BuildAndVerifyTool: Rebuilt all assets, prefabs, and scenes successfully.");
+    }
+
     [MenuItem("AmongUs/Register All 4 Scenes")]
     public static void RegisterAllFourScenes()
     {

@@ -75,7 +75,7 @@ public class GameOverUI : MonoBehaviour
             audioManager.PlayButtonClickSFX();
         }
 
-        LevelManager.LoadLevel(GetCurrentLevelNumber());
+        LevelManager.ReloadCurrentLevel();
     }
 
     public void OnMainMenuClicked()

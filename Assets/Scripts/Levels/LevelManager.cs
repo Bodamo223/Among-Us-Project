@@ -88,6 +88,12 @@ public static class LevelManager
         SceneManager.LoadScene(sceneName);
     }
 
+    public static void ReloadCurrentLevel()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
     public static void ResetAllProgress()
     {
         PlayerPrefs.SetInt(HighestUnlockedLevelKey, MinLevel);

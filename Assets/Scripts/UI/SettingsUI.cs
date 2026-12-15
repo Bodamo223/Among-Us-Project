@@ -50,6 +50,7 @@ public class SettingsUI : MonoBehaviour
     [SerializeField] private Image characterPreviewImage;
 
     [Header("Audio UI")]
+    [SerializeField] private AudioManager audioManager;
     [SerializeField] private Slider musicSlider;
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private TMP_Text musicPercentText;
@@ -125,7 +126,16 @@ public class SettingsUI : MonoBehaviour
             sfxSlider.SetValueWithoutNotify(currentSfxVolume);
         }
 
+        if (audioManager == null)
+        {
+            audioManager = FindObjectOfType<AudioManager>();
+        }
+
         UpdateVolumeTexts();
+        if (audioManager != null)
+        {
+            audioManager.ApplyVolumes(currentMusicVolume, currentSfxVolume);
+        }
         isLoading = false;
     }
 
@@ -173,6 +183,10 @@ public class SettingsUI : MonoBehaviour
 
         currentMusicVolume = Mathf.Clamp01(value01);
         UpdateVolumeTexts();
+        if (audioManager != null)
+        {
+            audioManager.ApplyVolumes(currentMusicVolume, currentSfxVolume);
+        }
         SaveSettings();
     }
 
@@ -185,11 +199,21 @@ public class SettingsUI : MonoBehaviour
 
         currentSfxVolume = Mathf.Clamp01(value01);
         UpdateVolumeTexts();
+        if (audioManager != null)
+        {
+            audioManager.ApplyVolumes(currentMusicVolume, currentSfxVolume);
+        }
         SaveSettings();
     }
 
     public void SaveSettings()
     {
+        if (!isInMatchPauseMode && nameInput != null && !isLoading)
+        {
+            currentName = SanitizeName(nameInput.text);
+            nameInput.SetTextWithoutNotify(currentName);
+        }
+
         if (!isInMatchPauseMode)
         {
             PlayerPrefs.SetString(PlayerNameKey, currentName);

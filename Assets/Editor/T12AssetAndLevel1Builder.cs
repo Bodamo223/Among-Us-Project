@@ -73,11 +73,11 @@ public static class T12AssetAndLevel1Builder
         SaveSpritePng("Assets/Art/Maps/Level1/SpaceshipFloor.png", DrawSpaceshipFloor());
         SaveSpritePng("Assets/Art/Maps/Level1/SpaceshipWall.png", DrawSpaceshipWall());
         SaveSpritePng("Assets/Art/Maps/Level1/SpaceshipCutscene.png", DrawSpaceshipCutscene());
-        SaveSpritePng("Assets/Art/UI/PanelSprite.png", DrawPanelSprite());
+        SaveSpritePng("Assets/Art/UI/PanelSprite.png", DrawPanelSprite(), new Vector4(8f, 8f, 8f, 8f));
         SaveSpritePng("Assets/Art/UI/CircleSprite.png", DrawCircleSprite());
     }
 
-    private static void SaveSpritePng(string assetPath, Texture2D tex)
+    private static void SaveSpritePng(string assetPath, Texture2D tex, Vector4? spriteBorder = null)
     {
         byte[] pngBytes = tex.EncodeToPNG();
         UnityEngine.Object.DestroyImmediate(tex);
@@ -95,6 +95,10 @@ public static class T12AssetAndLevel1Builder
             importer.filterMode = FilterMode.Bilinear;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
+            if (spriteBorder.HasValue)
+            {
+                importer.spriteBorder = spriteBorder.Value;
+            }
             importer.SaveAndReimport();
         }
     }
@@ -625,8 +629,11 @@ public static class T12AssetAndLevel1Builder
             new Keyframe(0.5f, 0.98f),
             new Keyframe(1f, 1f));
 
-        clip.SetCurve("", typeof(Transform), "localScale.x", scaleX);
-        clip.SetCurve("", typeof(Transform), "localScale.y", scaleY);
+        // Animate visual children ("Body" and "Visor") only; never animate root Transform.
+        clip.SetCurve("Body", typeof(Transform), "localScale.x", scaleX);
+        clip.SetCurve("Body", typeof(Transform), "localScale.y", scaleY);
+        clip.SetCurve("Visor", typeof(Transform), "localScale.x", scaleX);
+        clip.SetCurve("Visor", typeof(Transform), "localScale.y", scaleY);
 
         AssetDatabase.CreateAsset(clip, path);
         return clip;
@@ -667,9 +674,14 @@ public static class T12AssetAndLevel1Builder
             new Keyframe(0.36f, 1.06f),
             new Keyframe(0.48f, 1f));
 
-        clip.SetCurve("", typeof(Transform), "localPosition.y", posY);
-        clip.SetCurve("", typeof(Transform), "localScale.x", scaleX);
-        clip.SetCurve("", typeof(Transform), "localScale.y", scaleY);
+        // Animate visual children ("Body" and "Visor") only; never animate root Transform
+        // so Rigidbody2D position, Collider2D, and NameCanvas are unaffected.
+        clip.SetCurve("Body", typeof(Transform), "localPosition.y", posY);
+        clip.SetCurve("Body", typeof(Transform), "localScale.x", scaleX);
+        clip.SetCurve("Body", typeof(Transform), "localScale.y", scaleY);
+        clip.SetCurve("Visor", typeof(Transform), "localPosition.y", posY);
+        clip.SetCurve("Visor", typeof(Transform), "localScale.x", scaleX);
+        clip.SetCurve("Visor", typeof(Transform), "localScale.y", scaleY);
 
         AssetDatabase.CreateAsset(clip, path);
         return clip;

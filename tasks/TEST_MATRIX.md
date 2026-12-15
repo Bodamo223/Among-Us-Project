@@ -2,8 +2,9 @@
 Use actual Unity Play Mode/build when available. Record version, scene, steps, observed result and evidence for each row. Static review is not a runtime pass.
 
 - **Unity Version**: `2022.3.62f2`
-- **Automated PlayMode Suite**: **PASS 3/3** (`Logs/playmode_results.xml`, `failed="0"`, `skipped="0"`, duration `21.74s` across `Level1`, `Level2`, `Level3`)
-- **Automated EditMode Suite**: **PASS 7/7** (`Logs/t16_editmode_results.xml`, `failed="0"`, `skipped="0"`)
+- **Automated PlayMode Suite**: **PASS 3/3** (`Logs/playmode_results.xml`, `failed="0"`, `skipped="0"`, across `Level1`, `Level2`, `Level3` — includes Animator non-teleportation, `CameraFollow`, `EventSystem.sendNavigationEvents == false`, `SetFacingLeft`, `SetPaused`, HUD visibility, horizontal names, and bot movement)
+- **Automated EditMode Suite**: **PASS 12/12** (`Logs/t16_editmode_results.xml`, `failed="0"`, `skipped="0"` — includes 5 stabilization regression tests)
+- **Windows Standalone Smoke Test**: **PASS** (`Builds/AmongUs.exe`, `Logs/standalone_player_stab.log`, `273` lines, zero errors/exceptions, clean window launch and exit)
 - **Interactive Human Playtest (Keyboard/Mouse Full Match)**: **NOT RUN** (recommended final smoke check in `Builds/AmongUs.exe`)
 
 | AC | Scenario / expected result | Status |

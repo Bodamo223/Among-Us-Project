@@ -10,6 +10,7 @@ public class ReviveSystem : MonoBehaviour
     [SerializeField] private GameManager gameManager;
     [SerializeField] private TaskManager taskManager;
     [SerializeField] private KillSystem killSystem;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Revive Validation")]
     [SerializeField] private LayerMask wallsLayer;
@@ -144,6 +145,10 @@ public class ReviveSystem : MonoBehaviour
         }
 
         ResetReviveState();
+        if (audioManager != null)
+        {
+            audioManager.PlayReviveSFX();
+        }
         gameManager.OnCharacterRevived(doctor, victim, completed, required);
     }
 

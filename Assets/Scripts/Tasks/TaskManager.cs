@@ -8,6 +8,7 @@ public class TaskManager : MonoBehaviour
 {
     [Header("Core References")]
     [SerializeField] private GameManager gameManager;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Task UI Panels")]
     [SerializeField] private GameObject wiringPanel;
@@ -130,11 +131,12 @@ public class TaskManager : MonoBehaviour
         CloseActiveTaskPanel();
 
         GameObject panelToOpen = GetPanelForTask(location.TaskType);
-        if (panelToOpen != null)
+        if (panelToOpen == null)
         {
-            panelToOpen.SetActive(true);
+            return false;
         }
 
+        panelToOpen.SetActive(true);
         activeOpenTask = location.TaskType;
         return true;
     }
@@ -146,6 +148,11 @@ public class TaskManager : MonoBehaviour
         SetPanelActive(downloadPanel, false);
         SetPanelActive(towelsPanel, false);
         activeOpenTask = null;
+
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+        {
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
     public bool TryCollectTowel(Character actor, int towelIndex)
@@ -198,6 +205,10 @@ public class TaskManager : MonoBehaviour
         if (actor.IsHuman)
         {
             CloseActiveTaskPanel();
+            if (audioManager != null)
+            {
+                audioManager.PlayTaskCompleteSFX();
+            }
         }
 
         CalculateProgress(GetActiveRoster(), out int completed, out int required);
