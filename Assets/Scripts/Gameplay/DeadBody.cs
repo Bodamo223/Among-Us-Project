@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -5,6 +6,8 @@ using UnityEngine;
 /// </summary>
 public class DeadBody : MonoBehaviour
 {
+    private const float KillAnimationDuration = 0.25f;
+
     [Header("Visual References")]
     [SerializeField] private SpriteRenderer bodyRenderer;
 
@@ -18,7 +21,25 @@ public class DeadBody : MonoBehaviour
 
         if (victim != null && bodyRenderer != null)
         {
-            bodyRenderer.color = victim.BodyColor;
+            StartCoroutine(PlayKillAnimation(victim.BodyColor));
         }
+    }
+
+    private IEnumerator PlayKillAnimation(Color bodyColor)
+    {
+        Vector3 restingScale = bodyRenderer.transform.localScale;
+        Vector3 impactScale = Vector3.Scale(restingScale, new Vector3(1.25f, 0.65f, 1f));
+        Color impactColor = Color.Lerp(bodyColor, Color.white, 0.7f);
+
+        for (float elapsed = 0f; elapsed < KillAnimationDuration; elapsed += Time.deltaTime)
+        {
+            float progress = elapsed / KillAnimationDuration;
+            bodyRenderer.transform.localScale = Vector3.Lerp(impactScale, restingScale, progress);
+            bodyRenderer.color = Color.Lerp(impactColor, bodyColor, progress);
+            yield return null;
+        }
+
+        bodyRenderer.transform.localScale = restingScale;
+        bodyRenderer.color = bodyColor;
     }
 }

@@ -542,7 +542,8 @@
         "Unity PlayMode (Logs/playmode_results.xml): PASS 3/3 across Level1, Level2, Level3",
         "Unity EditMode (Logs/t16_editmode_results.xml): PASS 12/12 (includes 5 stabilization regression tests)",
         "Updated tasks/TEST_MATRIX.md; Interactive full-match human playtest explicitly marked NOT RUN",
-        "gameplay-developer: CLEAN; code-reviewer: APPROVED; qa-tester: PASS"
+        "gameplay-developer: CLEAN; code-reviewer: APPROVED; qa-tester: PASS",
+        "إصلاح Pause للبوت وسلة المناشف وحركة القتل وبداية سحب الكارت. Independent review: APPROVE. EditMode 12/12 وPlayMode 5/5 في Logs/gameplay-fixes-2026-12-15/. اختبار مباراة كاملة بالكيبورد والماوس NOT RUN."
       ],
       "review": "APPROVE (code-reviewer)",
       "blocker": null
@@ -572,6 +573,7 @@
         "Windows Standalone Build rebuilt after runtime fixes: PASS (Builds/AmongUs.exe, Logs/unity_t17_windows_build_r2.log, exit code 0, all 4 scenes)",
         "Updated docs/DELIVERY.md and tasks/TEST_MATRIX.md with PlayMode 3/3 and EditMode 7/7 evidence",
         "code-reviewer: APPROVE; qa-tester: PASS",
+        "Windows build بعد إصلاحات اللعب: PASS. Builds/AmongUs.exe فتح وأغلق بـ exit code 0. الأدلة في Logs/gameplay-fixes-2026-12-15/Build.log وStandalone.log.",
         "Pending human release approval to merge develop into main; provide real team names/IDs, record videos, and upload to Drive/Classroom"
       ],
       "review": "APPROVE (code-reviewer & qa-tester)",

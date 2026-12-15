@@ -84,6 +84,13 @@ public class SwipeCardTask : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             return;
         }
 
+        GameObject pressedObject = eventData.pointerPressRaycast.gameObject;
+        if (cardTransform == null || pressedObject == null
+            || (pressedObject.transform != cardTransform && !pressedObject.transform.IsChildOf(cardTransform)))
+        {
+            return;
+        }
+
         isDragging = true;
         dragStartTime = Time.time;
         dragStartPointerPosition = eventData.position;

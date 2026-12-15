@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// Pick Up Towels mini-game: collect 4 towels, persisting per-towel state across reopens within a match.
@@ -15,9 +16,9 @@ public class CollectTowelsTask : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private GameObject[] towelObjects;
     [SerializeField] private TMP_Text countText;
+    [SerializeField] private Button basketButton;
 
     private Character currentActor;
-    private bool isCompleted;
 
     private void OnEnable()
     {
@@ -63,28 +64,22 @@ public class CollectTowelsTask : MonoBehaviour
 
     public void CollectTowel(int index)
     {
-        if (!CanPlayWithActor(currentActor) || isCompleted)
+        if (!CanPlayWithActor(currentActor) || index < 0 || index >= TowelCount)
         {
             return;
         }
 
-        if (index < 0 || index >= TowelCount)
+        if (taskManager.TryCollectTowel(currentActor, index))
         {
-            return;
+            RefreshTowelsUI();
         }
+    }
 
-        bool newlyCollected = taskManager.TryCollectTowel(currentActor, index);
-        if (newlyCollected && towelObjects != null && index < towelObjects.Length && towelObjects[index] != null)
-        {
-            towelObjects[index].SetActive(false);
-        }
-
+    public void PutTowelsInBasket()
+    {
         TaskAssignment assignment = GetTowelsAssignment();
-        UpdateCountText(assignment);
-
-        if (assignment != null && assignment.AreAllTowelsCollected() && !isCompleted)
+        if (CanPlayWithActor(currentActor) && assignment != null && assignment.AreAllTowelsCollected())
         {
-            isCompleted = true;
             taskManager.CompleteTask(currentActor, TaskType.Towels);
         }
     }
@@ -92,7 +87,6 @@ public class CollectTowelsTask : MonoBehaviour
     private void RefreshTowelsUI()
     {
         TaskAssignment assignment = GetTowelsAssignment();
-        isCompleted = assignment != null && assignment.isCompleted;
 
         for (int i = 0; i < TowelCount; i++)
         {
@@ -103,7 +97,16 @@ public class CollectTowelsTask : MonoBehaviour
             }
         }
 
-        UpdateCountText(assignment);
+        if (countText != null)
+        {
+            int collectedCount = assignment != null ? assignment.GetCollectedTowelCount() : 0;
+            countText.text = collectedCount + "/" + TowelCount;
+        }
+
+        if (basketButton != null)
+        {
+            basketButton.interactable = assignment != null && !assignment.isCompleted && assignment.AreAllTowelsCollected();
+        }
     }
 
     private TaskAssignment GetTowelsAssignment()
@@ -114,15 +117,6 @@ public class CollectTowelsTask : MonoBehaviour
         }
 
         return taskManager.GetAssignment(currentActor.Id, TaskType.Towels);
-    }
-
-    private void UpdateCountText(TaskAssignment assignment)
-    {
-        if (countText != null)
-        {
-            int collectedCount = assignment != null ? assignment.GetCollectedTowelCount() : 0;
-            countText.text = collectedCount + "/" + TowelCount;
-        }
     }
 
     private bool CanPlayWithActor(Character actor)

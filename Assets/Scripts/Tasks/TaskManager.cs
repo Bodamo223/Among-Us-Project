@@ -200,6 +200,11 @@ public class TaskManager : MonoBehaviour
             return false;
         }
 
+        if (actor.IsHuman && taskType == TaskType.Towels && !assignment.AreAllTowelsCollected())
+        {
+            return false;
+        }
+
         assignment.isCompleted = true;
 
         if (actor.IsHuman)

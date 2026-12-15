@@ -104,22 +104,23 @@ public class BotController : MonoBehaviour
             return;
         }
 
-        if (gameManager.State != GameState.Playing || gameManager.IsPaused)
+        if (gameManager.State != GameState.Playing)
         {
             botMovement?.StopMovement();
+            hasVotedThisMeeting = false;
+            voteTimer = -1f;
+            ResetNavigationState();
 
-            if (gameManager.State != GameState.Playing)
+            if (currentState == BotState.Voting || currentState == BotState.Reviving)
             {
-                hasVotedThisMeeting = false;
-                voteTimer = -1f;
-                ResetNavigationState();
-
-                if (currentState == BotState.Voting || currentState == BotState.Reviving)
-                {
-                    currentState = BotState.Idle;
-                }
+                currentState = BotState.Idle;
             }
 
+            return;
+        }
+
+        if (gameManager.IsPaused)
+        {
             return;
         }
 

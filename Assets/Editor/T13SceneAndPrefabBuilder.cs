@@ -679,14 +679,27 @@ public static class T13SceneAndPrefabBuilder
             towelObjects[i] = towelBtn.gameObject;
         }
 
-        TMP_Text countText = CreateCenteredText(panel, "CountText", "0/4", 26f, assets.tmpFont, new Vector2(0f, -150f), new Vector2(240f, 40f));
+        TMP_Text countText = CreateCenteredText(panel, "CountText", "0/4", 26f, assets.tmpFont, new Vector2(0f, -111f), new Vector2(240f, 30f));
 
         SerializedObject so = new SerializedObject(towelsTask);
         SetObjectArray(so.FindProperty("towelObjects"), towelObjects);
         so.FindProperty("countText").objectReferenceValue = countText;
         so.ApplyModifiedPropertiesWithoutUndo();
 
+        AddTowelBasket(towelsTask, assets);
         panel.SetActive(false);
+    }
+
+    private static void AddTowelBasket(CollectTowelsTask task, LoadedAssets assets)
+    {
+        Button basket = CreateCenteredButton(task.gameObject, "BasketButton", "Put towels in basket", assets,
+            Hex("#2563EB"), new Vector2(0f, -155f), new Vector2(260f, 48f), out _);
+        basket.interactable = false;
+        UnityEventTools.AddVoidPersistentListener(basket.onClick, task.PutTowelsInBasket);
+
+        SerializedObject so = new SerializedObject(task);
+        so.FindProperty("basketButton").objectReferenceValue = basket;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void CreateVotingUiHierarchy(GameObject parent, LoadedAssets assets, GameObject votingCardPrefab)

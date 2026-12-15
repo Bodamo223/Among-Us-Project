@@ -4,6 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -38,6 +39,148 @@ public class RuntimePlayModeTests
     public IEnumerator Level3_EndToEndRuntimeFlow_PassesAllChecks()
     {
         yield return VerifyLevelRuntimeFlow(3, "Level3");
+    }
+
+    [UnityTest]
+    public IEnumerator Level3_TowelsRequireBasketAndSwipeStartsOnCard()
+    {
+        yield return StartMatch(3, "Level3");
+        GameManager match = Object.FindObjectOfType<GameManager>();
+        Character player = match.HumanPlayer;
+        if (player.Role == Role.Impostor)
+        {
+            Character crewmateBot = match.Characters.Find(character => character.Role == Role.Crewmate);
+            crewmateBot.AssignRole(Role.Impostor);
+            player.AssignRole(Role.Crewmate);
+        }
+        TaskManager tasks = Object.FindObjectOfType<TaskManager>();
+        tasks.AssignTasks(match.Characters, 4);
+
+        TaskLocation towelsLocation = FindTaskLocation(TaskType.Towels);
+        player.transform.position = towelsLocation.Position;
+        Physics2D.SyncTransforms();
+        Assert.IsTrue(tasks.TryOpenTask(player, towelsLocation));
+        CollectTowelsTask towels = Object.FindObjectOfType<CollectTowelsTask>();
+        Button basket = GetPrivateField<Button>(towels, "basketButton");
+        TaskAssignment assignment = tasks.GetAssignment(player.Id, TaskType.Towels);
+        ScoreManager score = Object.FindObjectOfType<ScoreManager>();
+        Assert.IsFalse(basket.interactable);
+        basket.onClick.Invoke();
+        Assert.IsFalse(assignment.isCompleted);
+
+        GameObject[] items = GetPrivateField<GameObject[]>(towels, "towelObjects");
+        items[0].GetComponent<Button>().onClick.Invoke();
+        tasks.CloseActiveTaskPanel();
+        Assert.IsTrue(tasks.TryOpenTask(player, towelsLocation));
+        Assert.IsFalse(items[0].activeSelf);
+        items[0].GetComponent<Button>().onClick.Invoke();
+        Assert.AreEqual(GameConstants.ScoreTowel, score.Score);
+        for (int i = 1; i < items.Length; i++)
+        {
+            items[i].GetComponent<Button>().onClick.Invoke();
+        }
+
+        Assert.IsTrue(basket.interactable);
+        Assert.IsFalse(assignment.isCompleted);
+        Assert.AreEqual(4 * GameConstants.ScoreTowel, score.Score);
+        tasks.CloseActiveTaskPanel();
+        Assert.IsTrue(tasks.TryOpenTask(player, towelsLocation));
+        Assert.IsTrue(basket.interactable);
+        basket.onClick.Invoke();
+        basket.onClick.Invoke();
+        Assert.IsTrue(assignment.isCompleted);
+        Assert.IsFalse(tasks.HasOpenTaskPanel);
+        Assert.AreEqual(4 * GameConstants.ScoreTowel + GameConstants.ScoreTaskComplete, score.Score);
+
+        TaskLocation cardLocation = FindTaskLocation(TaskType.SwipeCard);
+        player.transform.position = cardLocation.Position;
+        Physics2D.SyncTransforms();
+        Assert.IsTrue(tasks.TryOpenTask(player, cardLocation));
+        SwipeCardTask swipe = Object.FindObjectOfType<SwipeCardTask>();
+        RectTransform card = GetPrivateField<RectTransform>(swipe, "cardTransform");
+        TMP_Text status = GetPrivateField<TMP_Text>(swipe, "statusText");
+        PointerEventData drag = new PointerEventData(EventSystem.current);
+        drag.pointerPressRaycast = new RaycastResult { gameObject = swipe.gameObject };
+        swipe.OnBeginDrag(drag);
+        Assert.AreEqual("Swipe Card", status.text);
+
+        drag.pointerPressRaycast = new RaycastResult { gameObject = card.GetChild(0).gameObject };
+        swipe.OnBeginDrag(drag);
+        Assert.AreEqual("Swiping...", status.text);
+        float distance = 250f * card.GetComponentInParent<Canvas>().scaleFactor;
+        drag.position = new Vector2(distance, 0f);
+        swipe.OnEndDrag(drag);
+        Assert.AreEqual("Too Fast", status.text);
+
+        drag.position = Vector2.zero;
+        swipe.OnBeginDrag(drag);
+        yield return new WaitForSeconds(0.45f);
+        drag.position = new Vector2(distance, 0f);
+        swipe.OnEndDrag(drag);
+        Assert.IsTrue(tasks.GetAssignment(player.Id, TaskType.SwipeCard).isCompleted);
+        Assert.IsFalse(tasks.HasOpenTaskPanel);
+    }
+
+    [UnityTest]
+    public IEnumerator Level1_KillIsImmediateAndBodyAnimationSettles()
+    {
+        yield return StartMatch(1, "Level1");
+        GameManager match = Object.FindObjectOfType<GameManager>();
+        Character attacker = match.HumanPlayer;
+        Character victim = match.Characters.Find(character => !character.IsHuman);
+        attacker.AssignRole(Role.Impostor);
+        victim.AssignRole(Role.Crewmate);
+        attacker.SetKillCooldown(0f);
+        attacker.transform.position = new Vector3(100f, 100f);
+        victim.transform.position = new Vector3(101f, 100f);
+        Physics2D.SyncTransforms();
+
+        KillSystem kills = Object.FindObjectOfType<KillSystem>();
+        Assert.IsTrue(kills.TryKill(attacker));
+        Assert.AreEqual(0, victim.Health);
+        Assert.AreEqual(1, kills.ActiveBodies.Count);
+        DeadBody body = kills.ActiveBodies[0];
+        Assert.IsTrue(body.IsRevivable);
+        Assert.AreEqual(victim.Id, body.VictimId);
+        Vector3 bodyPosition = body.transform.position;
+        SpriteRenderer renderer = body.GetComponent<SpriteRenderer>();
+        Assert.AreNotEqual(victim.BodyColor, renderer.color, "Kill flash should appear on the first frame.");
+        Vector3 animatedScale = renderer.transform.localScale;
+        float cooldown = attacker.KillCooldownRemaining;
+        match.SetPaused(true);
+        yield return new WaitForSecondsRealtime(0.1f);
+        Assert.AreEqual(animatedScale, renderer.transform.localScale);
+        Assert.AreEqual(cooldown, attacker.KillCooldownRemaining);
+        match.SetPaused(false);
+
+        yield return new WaitForSeconds(0.35f);
+        Assert.AreEqual(victim.BodyColor, renderer.color);
+        Assert.AreNotEqual(animatedScale, renderer.transform.localScale);
+        Assert.AreEqual(bodyPosition, body.transform.position);
+        Assert.IsTrue(body.IsRevivable);
+        Assert.IsFalse(kills.TryKill(attacker), "Cooldown must start immediately after a successful kill.");
+    }
+
+    private static IEnumerator StartMatch(int level, string scene)
+    {
+        Assert.IsTrue(GameConfiguration.TrySetMatchConfiguration(level, 6, 1));
+        yield return SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
+        GameManager match = Object.FindObjectOfType<GameManager>();
+        Assert.IsNotNull(match);
+        float deadline = Time.realtimeSinceStartup + 8f;
+        while (match.State != GameState.Playing && Time.realtimeSinceStartup < deadline)
+        {
+            yield return null;
+        }
+        Assert.AreEqual(GameState.Playing, match.State);
+    }
+
+    private static TaskLocation FindTaskLocation(TaskType type)
+    {
+        TaskLocation[] locations = Object.FindObjectsOfType<TaskLocation>();
+        TaskLocation location = System.Array.Find(locations, item => item.TaskType == type);
+        Assert.IsNotNull(location, "Missing task location for " + type);
+        return location;
     }
 
     private static IEnumerator VerifyLevelRuntimeFlow(int levelNumber, string sceneName)
@@ -186,17 +329,24 @@ public class RuntimePlayModeTests
 
         float botWait = 0f;
         int movedBots = 0;
+        BotMovement movingBot = null;
         while (botWait < 4.5f)
         {
             movedBots = 0;
+            movingBot = null;
             for (int i = 0; i < bots.Count; i++)
             {
                 if (Vector3.Distance(botStartPositions[i], bots[i].transform.position) > 0.25f)
                 {
                     movedBots++;
+                    BotMovement movement = bots[i].GetComponent<BotMovement>();
+                    if (movement.IsMoving && bots[i].GetComponent<Rigidbody2D>().velocity.sqrMagnitude > 0.01f)
+                    {
+                        movingBot = movement;
+                    }
                 }
             }
-            if (movedBots >= 3)
+            if (movedBots >= 3 && movingBot != null)
             {
                 break;
             }
@@ -205,6 +355,17 @@ public class RuntimePlayModeTests
         }
 
         Assert.GreaterOrEqual(movedBots, 1, "Bots remained stationary in " + sceneName);
+
+        Assert.IsNotNull(movingBot, "Expected a bot with an active route in " + sceneName);
+        Rigidbody2D movingBody = movingBot.GetComponent<Rigidbody2D>();
+        Vector2 positionBeforePause = movingBody.position;
+        gm.SetPaused(true);
+        yield return new WaitForSecondsRealtime(0.1f);
+        Assert.IsTrue(movingBot.IsMoving, "Pausing discarded the bot's route in " + sceneName);
+        Assert.AreEqual(positionBeforePause, movingBody.position);
+        gm.SetPaused(false);
+        yield return new WaitForSeconds(0.12f);
+        Assert.AreNotEqual(positionBeforePause, movingBody.position, "Bot did not resume its route in " + sceneName);
     }
 
     private static T GetPrivateField<T>(object target, string fieldName) where T : class
