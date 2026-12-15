@@ -157,9 +157,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T04-menu-progression-settings (f14d8e1)",
+        "Implemented: Assets/Scripts/Levels/LevelManager.cs, Assets/Scripts/UI/MainMenu.cs, LevelSelectionUI.cs, SettingsUI.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-01/AC-12/AC-13 PASS",
+        "Deferred runtime tests: Play Mode AC-01, AC-12, AC-13 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
@@ -183,9 +189,15 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Integrated into develop from feat/T05-task-assignment-progress (8447e83)",
+        "Implemented: Assets/Scripts/Tasks/TaskAssignment.cs, TaskLocation.cs, TaskManager.cs (+ .meta)",
+        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
+        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-06/AC-07 PASS",
+        "Deferred runtime tests: Play Mode AC-06 & AC-07 NOT RUN (deferred to T13/T16)"
+      ],
+      "review": "APPROVE (code-reviewer, 0 findings)",
       "blocker": null
     },
     {
