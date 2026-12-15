@@ -51,6 +51,20 @@ public class MatchBootstrap : MonoBehaviour
             roomWaypoints = FindObjectsOfType<Waypoint>();
         }
 
+        if (roomWaypoints != null && roomWaypoints.Length > 0)
+        {
+            List<Waypoint> destinationWaypoints = new List<Waypoint>();
+            for (int i = 0; i < roomWaypoints.Length; i++)
+            {
+                Waypoint wp = roomWaypoints[i];
+                if (wp != null && !wp.IsHallPoint && wp.OrderedPathFromHall != null && wp.OrderedPathFromHall.Length > 0)
+                {
+                    destinationWaypoints.Add(wp);
+                }
+            }
+            roomWaypoints = destinationWaypoints.ToArray();
+        }
+
         if (emergencyButton == null)
         {
             emergencyButton = FindObjectOfType<EmergencyButton>();

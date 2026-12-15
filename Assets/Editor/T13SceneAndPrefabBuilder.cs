@@ -224,7 +224,7 @@ public static class T13SceneAndPrefabBuilder
         worldCanvas.renderMode = RenderMode.WorldSpace;
         worldCanvas.sortingOrder = 5;
         RectTransform canvasRect = nameCanvasObj.GetComponent<RectTransform>();
-        canvasRect.sizeDelta = new Vector2(2.4f, 0.5f);
+        canvasRect.sizeDelta = new Vector2(320f, 60f);
         canvasRect.localScale = new Vector3(0.01f, 0.01f, 1f);
 
         GameObject labelObj = new GameObject("NameLabel");
@@ -237,6 +237,8 @@ public static class T13SceneAndPrefabBuilder
         }
         nameLabel.text = "Player";
         nameLabel.fontSize = 28f;
+        nameLabel.enableWordWrapping = false;
+        nameLabel.overflowMode = TextOverflowModes.Overflow;
         nameLabel.alignment = TextAlignmentOptions.Center;
         nameLabel.color = Color.white;
         RectTransform labelRect = nameLabel.rectTransform;
@@ -449,10 +451,13 @@ public static class T13SceneAndPrefabBuilder
     {
         GameObject root = CreateCanvasRoot("GameplayCanvas");
 
-        // 1. HUDPanel + GameplayUI
-        GameObject hudPanel = CreateUiChild(root, "HUDPanel");
+        // 1. HUDController (always active) + HUDPanel (toggled on GameState.Playing) + GameplayUI
+        GameObject hudController = CreateUiChild(root, "HUDController");
+        StretchFull(hudController.GetComponent<RectTransform>());
+        GameplayUI gameplayUI = hudController.AddComponent<GameplayUI>();
+
+        GameObject hudPanel = CreateUiChild(hudController, "HUDPanel");
         StretchFull(hudPanel.GetComponent<RectTransform>());
-        GameplayUI gameplayUI = hudPanel.AddComponent<GameplayUI>();
 
         // Top-left status box
         GameObject statusBox = CreatePanelBox(hudPanel, "StatusBox", assets.panelSprite, Hex("#0F172A", 0.85f),
@@ -799,10 +804,13 @@ public static class T13SceneAndPrefabBuilder
 
     private static RoleRevealUI CreateRoleRevealHierarchy(GameObject parent, LoadedAssets assets)
     {
-        GameObject panel = CreatePanelBox(parent, "RoleRevealPanel", assets.panelSprite, Hex("#050814", 0.96f),
+        GameObject controllerObj = CreateUiChild(parent, "RoleRevealController");
+        StretchFull(controllerObj.GetComponent<RectTransform>());
+        RoleRevealUI roleRevealUI = controllerObj.AddComponent<RoleRevealUI>();
+
+        GameObject panel = CreatePanelBox(controllerObj, "RoleRevealPanel", assets.panelSprite, Hex("#050814", 0.96f),
             new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f));
         StretchFull(panel.GetComponent<RectTransform>());
-        RoleRevealUI roleRevealUI = panel.AddComponent<RoleRevealUI>();
 
         GameObject accentObj = CreateUiChild(panel, "RoleAccentImage", typeof(Image));
         RectTransform accentRect = accentObj.GetComponent<RectTransform>();
@@ -826,11 +834,14 @@ public static class T13SceneAndPrefabBuilder
 
     private static void CreateCutsceneHierarchy(GameObject parent, LoadedAssets assets, RoleRevealUI roleRevealUI)
     {
-        GameObject panel = CreatePanelBox(parent, "CutscenePanel", assets.panelSprite, Hex("#020617", 1f),
+        GameObject controllerObj = CreateUiChild(parent, "CutsceneController");
+        StretchFull(controllerObj.GetComponent<RectTransform>());
+        CutsceneController cutsceneController = controllerObj.AddComponent<CutsceneController>();
+
+        GameObject panel = CreatePanelBox(controllerObj, "CutscenePanel", assets.panelSprite, Hex("#020617", 1f),
             new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f));
         StretchFull(panel.GetComponent<RectTransform>());
         CanvasGroup cg = panel.AddComponent<CanvasGroup>();
-        CutsceneController cutsceneController = panel.AddComponent<CutsceneController>();
 
         GameObject imgObj = CreateUiChild(panel, "LevelImage", typeof(Image));
         RectTransform imgRect = imgObj.GetComponent<RectTransform>();
@@ -907,7 +918,7 @@ public static class T13SceneAndPrefabBuilder
         LevelSelectionUI levelSelectionUI = levelSelPanel.AddComponent<LevelSelectionUI>();
         CreateCenteredText(levelSelPanel, "LevelSelectionTitle", "SELECT LEVEL", 42f, assets.tmpFont, new Vector2(0f, 200f), new Vector2(600f, 56f));
 
-        string[] levelNames = { "Level 1: The Spaceship", "Level 2: Research Lab", "Level 3: Sky Mansion" };
+        string[] levelNames = { "Level 1: The Spaceship", "Level 2: The Space Station", "Level 3: The Alien Base" };
         SerializedObject lsSo = new SerializedObject(levelSelectionUI);
         lsSo.FindProperty("mainMenu").objectReferenceValue = mainMenu;
         SerializedProperty cardsProp = lsSo.FindProperty("levelCards");
@@ -1039,6 +1050,25 @@ public static class T13SceneAndPrefabBuilder
         if (audioManager == null)
         {
             audioManager = CreateAudioManager(assets);
+        }
+
+        // Remove any previous GameSystems / GameplayCanvas instances so re-running BuildT13 is idempotent.
+        GameManager[] existingGms = Object.FindObjectsOfType<GameManager>(true);
+        for (int i = 0; i < existingGms.Length; i++)
+        {
+            if (existingGms[i] != null)
+            {
+                Object.DestroyImmediate(existingGms[i].gameObject);
+            }
+        }
+
+        Canvas[] existingCanvases = Object.FindObjectsOfType<Canvas>(true);
+        for (int i = 0; i < existingCanvases.Length; i++)
+        {
+            if (existingCanvases[i] != null && existingCanvases[i].gameObject.name.Contains("GameplayCanvas"))
+            {
+                Object.DestroyImmediate(existingCanvases[i].gameObject);
+            }
         }
 
         GameObject gameSystemsPrefab = LoadRequired<GameObject>(GameSystemsPrefabPath);

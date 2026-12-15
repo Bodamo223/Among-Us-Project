@@ -37,6 +37,12 @@ public class RoleRevealUI : MonoBehaviour
 
     public void ShowRoleReveal(Role role, Action onComplete = null)
     {
+        if (!gameObject.activeInHierarchy)
+        {
+            Debug.LogWarning("RoleRevealUI: GameObject was inactive; activating before starting coroutine.");
+            gameObject.SetActive(true);
+        }
+
         if (activeRevealCoroutine != null)
         {
             StopCoroutine(activeRevealCoroutine);

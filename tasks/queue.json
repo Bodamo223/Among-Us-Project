@@ -157,15 +157,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T04-menu-progression-settings (f14d8e1)",
-        "Implemented: Assets/Scripts/Levels/LevelManager.cs, Assets/Scripts/UI/MainMenu.cs, LevelSelectionUI.cs, SettingsUI.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-01/AC-12/AC-13 PASS",
-        "Deferred runtime tests: Play Mode AC-01, AC-12, AC-13 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 findings)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -189,15 +183,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T05-task-assignment-progress (8447e83)",
-        "Implemented: Assets/Scripts/Tasks/TaskAssignment.cs, TaskLocation.cs, TaskManager.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-06/AC-07 PASS",
-        "Deferred runtime tests: Play Mode AC-06 & AC-07 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 findings)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -221,15 +209,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T06-four-minigames (b925c80)",
-        "Implemented: Assets/Scripts/Tasks/WiringTask.cs, SwipeCardTask.cs, DownloadTask.cs, CollectTowelsTask.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 blockers); qa-tester: Static AC-06 PASS",
-        "Deferred runtime tests: Play Mode AC-06 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 blockers)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -253,15 +235,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T07-kill-body-revive (c24bffb)",
-        "Implemented: Assets/Scripts/Gameplay/DeadBody.cs, KillSystem.cs, ReviveSystem.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 blockers; T13 note: wire KillSystem body registration with MeetingManager); qa-tester: Static AC-04/AC-05 PASS",
-        "Deferred runtime tests: Play Mode AC-04 & AC-05 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 blockers)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -285,15 +261,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T08-meetings-voting (222c590)",
-        "Implemented: Assets/Scripts/Gameplay/EmergencyButton.cs, VotingManager.cs, MeetingManager.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 blockers); qa-tester: Static AC-08/AC-09 PASS",
-        "Deferred runtime tests: Play Mode AC-08 & AC-09 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 blockers)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -316,15 +286,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T09-bot-waypoint-movement (731ef8f)",
-        "Implemented: Assets/Scripts/Characters/Waypoint.cs, BotMovement.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 blockers); qa-tester: Static AC-03/AC-15 PASS",
-        "Deferred runtime tests: Play Mode AC-03 & AC-15 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 blockers)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -354,15 +318,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T10-bot-behavior (2f62806)",
-        "Implemented: Assets/Scripts/Characters/BotController.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE (0 findings); qa-tester: Static AC-02/04/05/07/08/09 PASS",
-        "Deferred runtime tests: Play Mode NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, 0 findings)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -395,15 +353,9 @@
       ],
       "milestone": "Core",
       "mode": "code",
-      "status": "done",
-      "evidence": [
-        "Integrated into develop from feat/T11-hud-ui-audio (c46f5be)",
-        "Implemented: Assets/Scripts/UI/GameplayUI.cs, VotingUI.cs, PauseMenu.cs, GameOverUI.cs, RoleRevealUI.cs; Assets/Scripts/Levels/CutsceneController.cs; Assets/Scripts/Audio/AudioManager.cs (+ .meta)",
-        "Unity 2022.3.62f2 batchmode compile (task, round-2 after GameplayUI [F]/[R] fix, & develop integration): PASS (exit code 0)",
-        "code-reviewer: APPROVE after round-1 fix; qa-tester: Static AC-11/AC-13/AC-14 PASS",
-        "Deferred runtime tests: Play Mode AC-11, AC-13, AC-14 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, round 2)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -427,14 +379,9 @@
       ],
       "milestone": "Playable slice",
       "mode": "asset",
-      "status": "done",
-      "evidence": [
-        "Built on develop via Assets/Editor/T12AssetAndLevel1Builder.cs & Unity 2022.3.62f2 batchmode (Logs/unity_t12_build_r3.log, exit code 0, 0 errors/warnings)",
-        "Generated: 10 procedural PNG sprites (Assets/Art/), 3 animations/controller (Assets/Animations/), 17 procedural WAV clips (5 music + 12 SFX in Assets/Audio/), SIL-OFL TMP Essential Resources (LiberationSans SDF), and Assets/Scenes/Level1.unity (+ .meta)",
-        "code-reviewer: APPROVE (round 3); qa-tester: PASS (build/assets/Level1 layout)",
-        "Deferred runtime tests: Play Mode AC-15 NOT RUN (deferred to T13/T16)"
-      ],
-      "review": "APPROVE (code-reviewer, round 3)",
+      "status": "pending",
+      "evidence": [],
+      "review": null,
       "blocker": null
     },
     {
@@ -483,13 +430,12 @@
       "mode": "integration",
       "status": "done",
       "evidence": [
-        "Built & wired on develop via Assets/Editor/T13SceneAndPrefabBuilder.cs (Logs/unity_t13_build.log, exit code 0, 0 errors)",
-        "Created shared prefabs (HumanPlayer, BotPlayer, DeadBody, VotingCard, GameSystems, GameplayCanvas), Assets/Scenes/MainMenu.unity, wired Assets/Scenes/Level1.unity, MatchBootstrap.cs, PlayerController E/K/R/F + busy lock, KillSystem <-> MeetingManager dead body sync, and ProjectSettings/EditorBuildSettings.asset",
-        "Unity Test Framework EditMode (Logs/t13_editmode_results.xml, r3 after MatchBootstrap fix): PASS 7/7 (0 failed, 0 skipped)",
-        "code-reviewer: APPROVE (round 2); qa-tester: PASS (build & EditMode)",
-        "Deferred runtime tests: Interactive manual PlayMode AC-01..AC-14 NOT RUN (deferred to T16 / manual Unity Editor playtest)"
+        "Built & wired on develop via Assets/Editor/T13SceneAndPrefabBuilder.cs (Logs/unity_t13_rebuild_r2.log, exit code 0)",
+        "Fixed runtime root causes: always-active CutsceneController/RoleRevealController/HUDController, horizontal non-wrapping NameLabel (320x60), idempotent Level1 integration, and MatchBootstrap waypoint filtering",
+        "Unity PlayMode (Logs/playmode_results.xml): PASS Level1_EndToEndRuntimeFlow_PassesAllChecks; EditMode (Logs/t16_editmode_results.xml): PASS 7/7",
+        "code-reviewer: APPROVE; qa-tester: PASS"
       ],
-      "review": "APPROVE (code-reviewer, round 2)",
+      "review": "APPROVE (code-reviewer, runtime fix round)",
       "blocker": null
     },
     {
@@ -515,12 +461,11 @@
       "mode": "asset",
       "status": "done",
       "evidence": [
-        "Built on develop via Assets/Editor/T14AndT15LevelBuilder.BuildLevel2 (Logs/unity_t14_build.log, exit code 0, 0 errors)",
-        "Generated: Assets/Scenes/Level2.unity (+ .meta), Assets/Art/Maps/Level2/{StationFloor,StationWall,StationCutscene}.png (+ .meta); 5 rooms, orange Space Station theme, 3.5 speed, 25s cooldown, 3 tasks; reuses shared prefabs",
-        "code-reviewer: APPROVE; qa-tester: PASS (static/build/assets)",
-        "Deferred runtime tests: Play Mode AC-03/AC-11/AC-15 NOT RUN (deferred to T16 / manual playtest)"
+        "Rebuilt on develop via T14AndT15LevelBuilder.BuildLevel2 (Logs/unity_t14_rebuild.log, exit code 0)",
+        "Unity PlayMode (Logs/playmode_results.xml): PASS Level2_EndToEndRuntimeFlow_PassesAllChecks (Intro->Playing, human movement, bot movement, HUD, horizontal names)",
+        "code-reviewer: APPROVE; qa-tester: PASS"
       ],
-      "review": "APPROVE (code-reviewer, 0 findings)",
+      "review": "APPROVE (code-reviewer)",
       "blocker": null
     },
     {
@@ -546,12 +491,11 @@
       "mode": "asset",
       "status": "done",
       "evidence": [
-        "Built on develop via Assets/Editor/T14AndT15LevelBuilder.BuildLevel3 (Logs/unity_t15_build.log, exit code 0, 0 errors)",
-        "Generated: Assets/Scenes/Level3.unity (+ .meta), Assets/Art/Maps/Level3/{AlienFloor,AlienWall,AlienCutscene}.png (+ .meta); 6 rooms, purple Alien Base theme, 4 speed, 20s cooldown, 4 tasks; reuses shared prefabs",
-        "code-reviewer: APPROVE; qa-tester: PASS (static/build/assets)",
-        "Deferred runtime tests: Play Mode AC-03/AC-11/AC-15 NOT RUN (deferred to T16 / manual playtest)"
+        "Rebuilt on develop via T14AndT15LevelBuilder.BuildLevel3 (Logs/unity_t15_rebuild.log, exit code 0)",
+        "Unity PlayMode (Logs/playmode_results.xml): PASS Level3_EndToEndRuntimeFlow_PassesAllChecks (Intro->Playing, human movement, bot movement, HUD, horizontal names)",
+        "code-reviewer: APPROVE; qa-tester: PASS"
       ],
-      "review": "APPROVE (code-reviewer, 0 findings)",
+      "review": "APPROVE (code-reviewer)",
       "blocker": null
     },
     {
@@ -593,12 +537,13 @@
       "mode": "integration",
       "status": "done",
       "evidence": [
-        "Registered all 4 scenes in ProjectSettings/EditorBuildSettings.asset (MainMenu, Level1, Level2, Level3)",
-        "Unity Test Framework EditMode (Logs/t16_editmode_results.xml): PASS 7/7 (0 failed, 0 skipped, including Scenes_AllFourScenesRegisteredAndValidWithoutMissingScripts verifying 0 missing scripts & GDD LevelSettings across all 4 scenes)",
-        "Updated tasks/TEST_MATRIX.md honestly (EditMode/Static PASS vs NOT RUN Manual PlayMode)",
-        "code-reviewer: APPROVE (0 blockers); qa-tester: PASS (EditMode 7/7 & BuildSettings)"
+        "Registered all 4 scenes in ProjectSettings/EditorBuildSettings.asset",
+        "Unity PlayMode (Logs/playmode_results.xml): PASS 3/3 across Level1, Level2, Level3",
+        "Unity EditMode (Logs/t16_editmode_results.xml): PASS 7/7",
+        "Updated tasks/TEST_MATRIX.md; Interactive full-match human playtest explicitly marked NOT RUN",
+        "code-reviewer: APPROVE; qa-tester: PASS"
       ],
-      "review": "APPROVE (code-reviewer, 0 blockers)",
+      "review": "APPROVE (code-reviewer)",
       "blocker": null
     },
     {
@@ -623,12 +568,12 @@
       "mode": "release",
       "status": "done",
       "evidence": [
-        "Windows Standalone Build (StandaloneWindows64): PASS (Builds/AmongUs.exe, 77802230 bytes, Logs/unity_t17_windows_build.log, exit code 0, all 4 scenes)",
-        "Created docs/ASSET_LICENSES.md, docs/DELIVERY.md, docs/TEAM_EXPLANATIONS/ (covering all 39 runtime scripts)",
-        "finalizer: APPROVE (rubric caveats preserved, EditMode 7/7 PASS, Manual PlayMode NOT RUN, Drive/Classroom upload NOT claimed)",
-        "Pending human release approval: merge develop into main; provide real team names/IDs, record videos, and upload to Drive/Classroom"
+        "Windows Standalone Build rebuilt after runtime fixes: PASS (Builds/AmongUs.exe, Logs/unity_t17_windows_build_r2.log, exit code 0, all 4 scenes)",
+        "Updated docs/DELIVERY.md and tasks/TEST_MATRIX.md with PlayMode 3/3 and EditMode 7/7 evidence",
+        "code-reviewer: APPROVE; qa-tester: PASS",
+        "Pending human release approval to merge develop into main; provide real team names/IDs, record videos, and upload to Drive/Classroom"
       ],
-      "review": "APPROVE (finalizer)",
+      "review": "APPROVE (code-reviewer & qa-tester)",
       "blocker": null
     }
   ]

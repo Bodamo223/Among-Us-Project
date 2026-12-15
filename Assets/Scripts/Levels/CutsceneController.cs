@@ -33,6 +33,12 @@ public class CutsceneController : MonoBehaviour
 
     public void PlayCutscene(Action onComplete = null)
     {
+        if (!gameObject.activeInHierarchy)
+        {
+            Debug.LogWarning("CutsceneController: GameObject was inactive; activating before starting coroutine.");
+            gameObject.SetActive(true);
+        }
+
         if (activeCutsceneCoroutine != null)
         {
             StopCoroutine(activeCutsceneCoroutine);

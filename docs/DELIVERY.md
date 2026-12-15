@@ -9,15 +9,15 @@
 
 ## 1. نتائج البناء والاختبارات الفعلية (Verified Build & Test Results)
 - **Windows Standalone Build (`StandaloneWindows64`)**: **`PASS`**
-  - ملف التنفيذ: `Builds/AmongUs.exe` (مُنشأ عبر `BuildAndVerifyTool.BuildWindowsStandalone` في `Logs/unity_t17_windows_build.log`، رمز خروج `0`).
+  - ملف التنفيذ: `Builds/AmongUs.exe` (مُنشأ عبر `BuildAndVerifyTool.BuildWindowsStandalone` في `Logs/unity_t17_windows_build_r2.log`، رمز خروج `0`).
   - المشاهد المدمجة بالترتيب في `ProjectSettings/EditorBuildSettings.asset`:
     0. `Assets/Scenes/MainMenu.unity`
     1. `Assets/Scenes/Level1.unity` (`The Spaceship` — 4 غرف، سرعة 3، Cooldown 30s، 2 مهام)
     2. `Assets/Scenes/Level2.unity` (`The Space Station` — 5 غرف، سرعة 3.5، Cooldown 25s، 3 مهام)
     3. `Assets/Scenes/Level3.unity` (`The Alien Base` — 6 غرف، سرعة 4، Cooldown 20s، 4 مهام)
+- **Unity Test Framework (PlayMode — `Logs/playmode_results.xml`)**: **`PASS 3/3`** (`Level1`, `Level2`, `Level3`: تهيئة المباراة، الانتقال الطبيعي `Intro -> Playing` بعد Cutscene وRole Reveal، حركة اللاعب البشري عبر `Rigidbody2D`، حركة الـ Bots، ظهور الـ HUD حسب الدور، وعرض الأسماء أفقيًا بدون التفاف).
 - **Unity Test Framework (EditMode — `Logs/t16_editmode_results.xml`)**: **`PASS 7/7`** (`failed="0"`, `skipped="0"`).
-- **اختبارات التشغيل التفاعلي اليدوي (Manual Interactive PlayMode)**: **`NOT RUN`**
-  - يُنصح بتشغيل اللعبة يدويًا داخل Unity Editor أو عبر `Builds/AmongUs.exe` لتجربة اللعب الكاملة (`AC-01`..`AC-16`) قبل تسجيل فيديو العرض.
+- **التجربة التفاعلية اليدوية الكاملة (Full Interactive Human Match)**: **`NOT RUN`** (يُنصح بتشغيل `Builds/AmongUs.exe` لتجربة مباراة كاملة قبل تسجيل فيديو العرض).
 
 ---
 

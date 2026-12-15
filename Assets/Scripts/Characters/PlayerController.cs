@@ -25,6 +25,8 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 moveInput;
     private bool isBusy;
+    private bool hasMoveOverride;
+    private Vector2 moveOverride;
 
     public bool IsBusy => isBusy;
 
@@ -62,8 +64,8 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        float horizontal = Input.GetAxisRaw("Horizontal");
-        float vertical = Input.GetAxisRaw("Vertical");
+        float horizontal = hasMoveOverride ? moveOverride.x : Input.GetAxisRaw("Horizontal");
+        float vertical = hasMoveOverride ? moveOverride.y : Input.GetAxisRaw("Vertical");
 
         moveInput = new Vector2(horizontal, vertical);
         if (moveInput.sqrMagnitude > 1f)
@@ -211,6 +213,18 @@ public class PlayerController : MonoBehaviour
         {
             moveInput = Vector2.zero;
         }
+    }
+
+    public void SetMoveInputOverride(Vector2 input)
+    {
+        hasMoveOverride = true;
+        moveOverride = input;
+    }
+
+    public void ClearMoveInputOverride()
+    {
+        hasMoveOverride = false;
+        moveOverride = Vector2.zero;
     }
 
     private void UpdateAnimator(bool isMoving)
