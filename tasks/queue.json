@@ -10,7 +10,7 @@
     "blocked",
     "done"
   ],
-  "note": "Paths are ownership boundaries, not permission to overwrite existing work. Planner resolves real paths and .meta ownership. Only orchestrator edits this file; done requires verified integration, independent review and approval. Asset and integration tasks run one at a time; T01 establishes contracts, T13 completes cross-system wiring. Unit/code tasks may use scoped checks before integration; runtime acceptance remains at T13/T16.",
+  "note": "Autonomous Engineering Mode active: Paths are ownership boundaries, not permission to overwrite existing work. Only orchestrator edits this file; done requires verified integration into develop, independent review, and applicable quality gates (never merge to main without explicit human release authorization). Asset and integration tasks run one at a time; T01 establishes contracts, T13 completes cross-system wiring. Unit/code tasks may use scoped checks before integration; runtime acceptance remains deferred to T13/T16.",
   "tasks": [
     {
       "id": "T00",
