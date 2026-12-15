@@ -621,9 +621,14 @@
       ],
       "milestone": "Delivery",
       "mode": "release",
-      "status": "pending",
-      "evidence": [],
-      "review": null,
+      "status": "done",
+      "evidence": [
+        "Windows Standalone Build (StandaloneWindows64): PASS (Builds/AmongUs.exe, 77802230 bytes, Logs/unity_t17_windows_build.log, exit code 0, all 4 scenes)",
+        "Created docs/ASSET_LICENSES.md, docs/DELIVERY.md, docs/TEAM_EXPLANATIONS/ (covering all 39 runtime scripts)",
+        "finalizer: APPROVE (rubric caveats preserved, EditMode 7/7 PASS, Manual PlayMode NOT RUN, Drive/Classroom upload NOT claimed)",
+        "Pending human release approval: merge develop into main; provide real team names/IDs, record videos, and upload to Drive/Classroom"
+      ],
+      "review": "APPROVE (finalizer)",
       "blocker": null
     }
   ]

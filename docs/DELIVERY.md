@@ -1,0 +1,38 @@
+# Delivery & Handoff Report (تقرير التسليم النهائي — T17)
+
+## Among Us — Unity Course Project
+
+- **الفرع**: `develop` (مع إبقاء `main` عند `74e2aa8` دون دمج تلقائي لحين موافقتك الصريحة على الإطلاق)
+- **إصدار Unity**: `2022.3.62f2` (`Built-in 2D Render Pipeline`, `Legacy Input Manager`)
+
+---
+
+## 1. نتائج البناء والاختبارات الفعلية (Verified Build & Test Results)
+- **Windows Standalone Build (`StandaloneWindows64`)**: **`PASS`**
+  - ملف التنفيذ: `Builds/AmongUs.exe` (مُنشأ عبر `BuildAndVerifyTool.BuildWindowsStandalone` في `Logs/unity_t17_windows_build.log`، رمز خروج `0`).
+  - المشاهد المدمجة بالترتيب في `ProjectSettings/EditorBuildSettings.asset`:
+    0. `Assets/Scenes/MainMenu.unity`
+    1. `Assets/Scenes/Level1.unity` (`The Spaceship` — 4 غرف، سرعة 3، Cooldown 30s، 2 مهام)
+    2. `Assets/Scenes/Level2.unity` (`The Space Station` — 5 غرف، سرعة 3.5، Cooldown 25s، 3 مهام)
+    3. `Assets/Scenes/Level3.unity` (`The Alien Base` — 6 غرف، سرعة 4، Cooldown 20s، 4 مهام)
+- **Unity Test Framework (EditMode — `Logs/t16_editmode_results.xml`)**: **`PASS 7/7`** (`failed="0"`, `skipped="0"`).
+- **اختبارات التشغيل التفاعلي اليدوي (Manual Interactive PlayMode)**: **`NOT RUN`**
+  - يُنصح بتشغيل اللعبة يدويًا داخل Unity Editor أو عبر `Builds/AmongUs.exe` لتجربة اللعب الكاملة (`AC-01`..`AC-16`) قبل تسجيل فيديو العرض.
+
+---
+
+## 2. ملاحظات تقييم المادة المفتوحة (Rubric Caveats — `docs/REQUIREMENTS_VALIDATION.md`)
+لم يُفترض أي تأكيد من الـ TA لهذه النقاط الثلاث وتبقى كما هي للمناقشة:
+1. **`Health` / `YOU LOSE!!!`**: الصحة `100%` للحي و`0%` للميت وتعود `100%` بعد `Revival`، والخسارة تعتمد على نتيجة الفريق وفق `GDD.md` v1.1 (لا يوجد ضرر تدريجي أو Health Kits).
+2. **`Skybox`**: اللعبة `2D Top-down` وتستخدم خلفيات فضائية ثنائية الأبعاد لكل مستوى بدل Skybox ثلاثي الأبعاد.
+3. **`Business Model` & `Level 4 Bonus`**: غير مضافين داخل اللعبة حسب النطاق المعتمد؛ يمكن تجهيز ورقة وصف مختصرة للـ Business Model منفصلة عن الكود إذا طلبها الـ TA.
+
+---
+
+## 3. قائمة التحقق للتسليم (Submission Checklist — بدون ادعاء الرفع)
+- [x] مشروع Unity كامل (3 مستويات + `MainMenu` + `GameSystems` و`GameplayCanvas` المشتركة)
+- [x] نسخة Windows Standalone جاهزة (`Builds/AmongUs.exe`)
+- [x] توثيق التراخيص (`docs/ASSET_LICENSES.md`) وشروحات الـ Scripts (`docs/TEAM_EXPLANATIONS/`)
+- [ ] **أسماء أعضاء الفريق وأرقام التسجيل** (مطلوب تزويدها من صاحب المشروع لإدراجها في التقديم النهائي — بحد أقصى 4 طلاب)
+- [ ] **فيديو اللعبة + شرح الـ Scripts وفيديو تعريف الفريق** (يُسجّل يدويًا بعد التجربة)
+- [ ] **الرفع على Google Drive وإرسال الرابط إلى Classroom** (يُنفّذ يدويًا بواسطة الفريق)
